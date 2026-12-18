@@ -8,17 +8,13 @@
 // The raw payload is logged so we can tighten parsing from the first real delivery (`vercel logs`).
 import { persistEvidence } from '@/lib/insforge/evidence';
 import type { EvidencePayload } from '@/lib/insforge/types';
-import { isAuthorizedWebhook } from '@/lib/webhook-auth';
+import { isAuthorizedWebhookForRun } from '@/lib/webhook-auth';
 
 export const runtime = 'nodejs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 export async function POST(req: Request): Promise<Response> {
-  if (!isAuthorizedWebhook(req)) {
-    return Response.json({ error: 'unauthorized' }, { status: 401 });
-  }
-
   const raw = await req.text();
   const event = req.headers.get('x-replicas-event') ?? '';
   console.log('[replicas-webhook]', event, raw.slice(0, 2000)); // refine parsing from this if needed
@@ -30,6 +26,11 @@ export async function POST(req: Request): Promise<Response> {
   const done = /turn_completed|completed|finished|ready/i.test(event) || Boolean(prUrl);
   if (!runId || !done) {
     return Response.json({ ok: true, ignored: true, hadRunId: Boolean(runId) }, { status: 200 });
+  }
+
+  // The registered webhook URL carries a token scoped to this run; reject writes to any other run.
+  if (!isAuthorizedWebhookForRun(req, runId)) {
+    return Response.json({ error: 'unauthorized' }, { status: 401 });
   }
 
   try {

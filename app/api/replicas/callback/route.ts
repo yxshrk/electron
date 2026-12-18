@@ -1,6 +1,6 @@
 import type { EvidencePayload } from '@/agent/replicas/types';
 import { persistEvidence } from '@/lib/insforge/evidence';
-import { isAuthorizedWebhook } from '@/lib/webhook-auth';
+import { isAuthorizedInternalCallback } from '@/lib/webhook-auth';
 
 export const runtime = 'nodejs';
 
@@ -12,7 +12,7 @@ export const runtime = 'nodejs';
  * @sideEffects Writes agent_runs + pull_requests and advances reflex_runs.status.
  */
 export async function POST(request: Request): Promise<Response> {
-  if (!isAuthorizedWebhook(request)) {
+  if (!isAuthorizedInternalCallback(request)) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });
   }
 
