@@ -57,7 +57,11 @@ export function ackBlocks(mode: RunMode, repoUrl: string): Block[] {
   return [
     header(mode === 'bug' ? '🟡 Reflex is on it' : '🎥 Reflex — record mode'),
     fields(`*Repo*\n\`${repo}\``, `*Mode*\n${mode === 'bug' ? 'Report (from chat)' : 'Record (live)'}`),
-    context(mode === 'bug' ? '🔄 Reading channel context and drafting a report…' : '🎬 Spin up the recorder to capture the issue…'),
+    context(
+      mode === 'bug'
+        ? '🔄 Reading channel context and drafting a report…'
+        : '🎬 Spin up the recorder to capture the issue…',
+    ),
   ];
 }
 
@@ -65,7 +69,9 @@ export function ackBlocks(mode: RunMode, repoUrl: string): Block[] {
 export function recorderBlocks(runId: string, recorderUrl: string): Block[] {
   return [
     header('🎥 Reflex — record'),
-    section('Record the issue in your browser (Slack can’t capture your screen). When you finish, Reflex drafts the report here.'),
+    section(
+      'Record the issue in your browser (Slack can’t capture your screen). When you finish, Reflex drafts the report here.',
+    ),
     {
       type: 'actions',
       block_id: `recorder:${runId}`,
@@ -141,9 +147,25 @@ export function reportBlocks(draft: ReportDraft, contextLine?: string): Block[] 
     type: 'actions',
     block_id: `report:${draft.runId}`,
     elements: [
-      { type: 'button', style: 'primary', text: { type: 'plain_text', text: '✅ Confirm — go fix it', emoji: true }, action_id: 'reflex_confirm', value: draft.runId },
-      { type: 'button', text: { type: 'plain_text', text: '✏️ Edit Report', emoji: true }, action_id: 'reflex_edit', value: draft.runId },
-      { type: 'button', text: { type: 'plain_text', text: '📎 Add Attachment', emoji: true }, action_id: 'reflex_add_attachment', value: draft.runId },
+      {
+        type: 'button',
+        style: 'primary',
+        text: { type: 'plain_text', text: '✅ Confirm — go fix it', emoji: true },
+        action_id: 'reflex_confirm',
+        value: draft.runId,
+      },
+      {
+        type: 'button',
+        text: { type: 'plain_text', text: '✏️ Edit Report', emoji: true },
+        action_id: 'reflex_edit',
+        value: draft.runId,
+      },
+      {
+        type: 'button',
+        text: { type: 'plain_text', text: '📎 Add Attachment', emoji: true },
+        action_id: 'reflex_add_attachment',
+        value: draft.runId,
+      },
     ],
   });
   blocks.push(context('⚡ Confirming spends agent credits to reproduce + fix in a sandbox.'));
@@ -157,7 +179,10 @@ export function dispatchPromptBlocks(
 ): Block[] {
   const hyps = (info.hypotheses ?? [])
     .slice(0, 3)
-    .map((h, i) => `${i + 1}. *${h.title}*${h.confidence != null ? `  _(${Math.round(h.confidence * 100)}%)_` : ''}`)
+    .map(
+      (h, i) =>
+        `${i + 1}. *${h.title}*${h.confidence != null ? `  _(${Math.round(h.confidence * 100)}%)_` : ''}`,
+    )
     .join('\n');
 
   const blocks: Block[] = [header('🧪 Diagnosis ready — approve the fix?')];
@@ -167,7 +192,13 @@ export function dispatchPromptBlocks(
     type: 'actions',
     block_id: `dispatch:${runId}`,
     elements: [
-      { type: 'button', style: 'primary', text: { type: 'plain_text', text: '🚀 Approve & dispatch fix', emoji: true }, action_id: 'reflex_dispatch', value: runId },
+      {
+        type: 'button',
+        style: 'primary',
+        text: { type: 'plain_text', text: '🚀 Approve & dispatch fix', emoji: true },
+        action_id: 'reflex_dispatch',
+        value: runId,
+      },
     ],
   });
   blocks.push(context('⚡ Dispatches a coding agent to reproduce + fix in a sandbox, then opens a PR.'));
@@ -190,7 +221,13 @@ export function dispatchStartedBlocks(): Block[] {
 
 /** Modal opened on Edit Report — prefilled with the editable fields. */
 export function editModal(runId: string, draft: ReportDraft): Block {
-  const input = (blockId: string, actionId: string, label: string, initial: string, multiline = true): Block => ({
+  const input = (
+    blockId: string,
+    actionId: string,
+    label: string,
+    initial: string,
+    multiline = true,
+  ): Block => ({
     type: 'input',
     block_id: blockId,
     optional: true,
@@ -223,7 +260,12 @@ export function prCardBlocks(prUrl: string, summary?: string): Block[] {
 }
 
 /** Render the right blocks for an incoming RunEvent (timeline, or PR card on ship). */
-export function blocksForEvent(ev: { status?: string; payload?: Record<string, unknown>; url?: string; detail?: string }): Block[] {
+export function blocksForEvent(ev: {
+  status?: string;
+  payload?: Record<string, unknown>;
+  url?: string;
+  detail?: string;
+}): Block[] {
   // §8 /events puts the PR url top-level (`url`); shared-contracts put it in payload.prUrl — accept both.
   const prUrl = ev.url ?? (ev.payload?.prUrl as string | undefined);
   if ((ev.status === 'shipped' || prUrl) && prUrl) return prCardBlocks(prUrl, ev.detail);

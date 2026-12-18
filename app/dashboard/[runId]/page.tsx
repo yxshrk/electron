@@ -1,13 +1,20 @@
 import {
   getDashboardRunDetail,
   type DashboardBugBrief,
-  type DashboardDiagnosis,
   type DashboardIntakePackage,
   type DashboardMediaArtifact,
   type DashboardObservation,
-  type DashboardRunEvent
+  type DashboardRunEvent,
 } from '@/lib/dashboard/read-model';
-import { actorLabel, formatDate, PIPELINE_STAGES, prettyJson, stageState, statusLabel, statusTone } from '@/lib/dashboard/view';
+import {
+  actorLabel,
+  formatDate,
+  PIPELINE_STAGES,
+  prettyJson,
+  stageState,
+  statusLabel,
+  statusTone,
+} from '@/lib/dashboard/view';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -36,7 +43,7 @@ export default async function RunDetail({ params }: { params: { runId: string } 
     diagnoses,
     hypotheses,
     agentRuns,
-    pullRequests
+    pullRequests,
   } = detail;
 
   const brief = bugBriefs[0];
@@ -67,7 +74,9 @@ export default async function RunDetail({ params }: { params: { runId: string } 
         </div>
       </div>
 
-      {error && <div className="panel notice">Showing fixture data because InsForge is not connected: {error}</div>}
+      {error && (
+        <div className="panel notice">Showing fixture data because InsForge is not connected: {error}</div>
+      )}
 
       <div className="metric-grid">
         <div className="metric-card">
@@ -120,9 +129,15 @@ export default async function RunDetail({ params }: { params: { runId: string } 
               <h2>Confirmed report</h2>
               <p className="muted">The human-approved package before any agent spends tokens.</p>
             </div>
-            {brief && <span className={`status-pill ${statusTone(brief.status)}`}>{statusLabel(brief.status)}</span>}
+            {brief && (
+              <span className={`status-pill ${statusTone(brief.status)}`}>{statusLabel(brief.status)}</span>
+            )}
           </div>
-          {brief ? <ReportFields brief={brief} intakePackage={intakePackage} /> : <EmptySection label="No report drafted yet." />}
+          {brief ? (
+            <ReportFields brief={brief} intakePackage={intakePackage} />
+          ) : (
+            <EmptySection label="No report drafted yet." />
+          )}
         </section>
 
         <section className="panel">
@@ -132,7 +147,11 @@ export default async function RunDetail({ params }: { params: { runId: string } 
               <p className="muted">What Reflex extracted from Slack or the recording.</p>
             </div>
           </div>
-          {observation ? <ObservationView observation={observation} /> : <EmptySection label="No observation stored yet." />}
+          {observation ? (
+            <ObservationView observation={observation} />
+          ) : (
+            <EmptySection label="No observation stored yet." />
+          )}
         </section>
       </div>
 
@@ -167,7 +186,11 @@ export default async function RunDetail({ params }: { params: { runId: string } 
                   <p>{message.text}</p>
                   <div className="row">
                     {message.has_files && <span className="pill">has files</span>}
-                    {message.permalink && <a className="link" href={message.permalink}>open in Slack</a>}
+                    {message.permalink && (
+                      <a className="link" href={message.permalink}>
+                        open in Slack
+                      </a>
+                    )}
                   </div>
                 </article>
               ))}
@@ -210,21 +233,37 @@ export default async function RunDetail({ params }: { params: { runId: string } 
               <p className="muted">{diagnosis.role_lens}</p>
               {diagnosis.evidence && diagnosis.evidence.length > 0 && (
                 <ul className="evidence-list">
-                  {diagnosis.evidence.map((item) => <li key={item}>{item}</li>)}
+                  {diagnosis.evidence.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               )}
             </div>
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Hypothesis</th><th>Confidence</th><th>Reproduction plan</th><th>Expected failure</th><th>Status</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Hypothesis</th>
+                    <th>Confidence</th>
+                    <th>Reproduction plan</th>
+                    <th>Expected failure</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {hypotheses.map((hypothesis) => (
                     <tr key={hypothesis.id}>
-                      <td><strong>{hypothesis.title}</strong></td>
+                      <td>
+                        <strong>{hypothesis.title}</strong>
+                      </td>
                       <td>{Math.round(hypothesis.confidence * 100)}%</td>
                       <td>{hypothesis.reproduction_plan}</td>
                       <td className="muted">{hypothesis.expected_failure}</td>
-                      <td><span className={`status-pill ${statusTone(hypothesis.status)}`}>{statusLabel(hypothesis.status)}</span></td>
+                      <td>
+                        <span className={`status-pill ${statusTone(hypothesis.status)}`}>
+                          {statusLabel(hypothesis.status)}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -241,7 +280,9 @@ export default async function RunDetail({ params }: { params: { runId: string } 
           <div className="section-heading">
             <div>
               <h2>Agent evidence</h2>
-              <p className="muted">Sandbox logs and reproduction/fix result returned by Replicas or scripted mode.</p>
+              <p className="muted">
+                Sandbox logs and reproduction/fix result returned by Replicas or scripted mode.
+              </p>
             </div>
           </div>
           {agentRuns.length > 0 ? (
@@ -251,13 +292,25 @@ export default async function RunDetail({ params }: { params: { runId: string } 
                   <div className="section-heading tight">
                     <div>
                       <strong>{agentRun.provider}</strong>
-                      <p className="muted">{formatDate(agentRun.created_at)} - {formatDate(agentRun.completed_at)}</p>
+                      <p className="muted">
+                        {formatDate(agentRun.created_at)} - {formatDate(agentRun.completed_at)}
+                      </p>
                     </div>
-                    <span className={`status-pill ${statusTone(agentRun.status)}`}>{statusLabel(agentRun.status)}</span>
+                    <span className={`status-pill ${statusTone(agentRun.status)}`}>
+                      {statusLabel(agentRun.status)}
+                    </span>
                   </div>
                   <div className="row">
-                    {agentRun.sandbox_url && <a className="link" href={agentRun.sandbox_url}>sandbox</a>}
-                    {agentRun.logs_url && <a className="link" href={agentRun.logs_url}>logs</a>}
+                    {agentRun.sandbox_url && (
+                      <a className="link" href={agentRun.sandbox_url}>
+                        sandbox
+                      </a>
+                    )}
+                    {agentRun.logs_url && (
+                      <a className="link" href={agentRun.logs_url}>
+                        logs
+                      </a>
+                    )}
                   </div>
                   <pre>{prettyJson(agentRun.result)}</pre>
                 </article>
@@ -277,12 +330,26 @@ export default async function RunDetail({ params }: { params: { runId: string } 
           </div>
           {pullRequest ? (
             <div className="pr-proof">
-              <a className="primary-link" href={pullRequest.github_url}>Open pull request</a>
+              <a className="primary-link" href={pullRequest.github_url}>
+                Open pull request
+              </a>
               <dl className="field-list">
-                <div><dt>Root cause</dt><dd>{pullRequest.root_cause || '-'}</dd></div>
-                <div><dt>Fix summary</dt><dd>{pullRequest.summary}</dd></div>
-                <div><dt>Verification</dt><dd>{pullRequest.verification}</dd></div>
-                <div><dt>Created</dt><dd>{formatDate(pullRequest.created_at)}</dd></div>
+                <div>
+                  <dt>Root cause</dt>
+                  <dd>{pullRequest.root_cause || '-'}</dd>
+                </div>
+                <div>
+                  <dt>Fix summary</dt>
+                  <dd>{pullRequest.summary}</dd>
+                </div>
+                <div>
+                  <dt>Verification</dt>
+                  <dd>{pullRequest.verification}</dd>
+                </div>
+                <div>
+                  <dt>Created</dt>
+                  <dd>{formatDate(pullRequest.created_at)}</dd>
+                </div>
               </dl>
             </div>
           ) : (
@@ -298,7 +365,9 @@ export default async function RunDetail({ params }: { params: { runId: string } 
               <h2>Intake package JSON</h2>
               <p className="muted">Exact confirmed package persisted before diagnosis.</p>
             </div>
-            <span className={`status-pill ${statusTone(intakePackage.status)}`}>{statusLabel(intakePackage.status)}</span>
+            <span className={`status-pill ${statusTone(intakePackage.status)}`}>
+              {statusLabel(intakePackage.status)}
+            </span>
           </div>
           <pre>{prettyJson(intakePackage.confirmed_report)}</pre>
         </section>
@@ -326,7 +395,7 @@ export default async function RunDetail({ params }: { params: { runId: string } 
  */
 function ReportFields({
   brief,
-  intakePackage
+  intakePackage,
 }: {
   brief: DashboardBugBrief;
   intakePackage?: DashboardIntakePackage;
@@ -334,12 +403,32 @@ function ReportFields({
   const confirmedReport = intakePackage?.confirmed_report ?? {};
   return (
     <dl className="field-list">
-      <div><dt>Where</dt><dd>{brief.where_it_happens}</dd></div>
-      <div><dt>Actual behavior</dt><dd>{brief.actual_behavior}</dd></div>
-      <div><dt>Expected behavior</dt><dd>{brief.expected_behavior ?? stringValue(confirmedReport, 'expectedBehavior') ?? '-'}</dd></div>
-      <div><dt>Reproduction context</dt><dd>{brief.reproduction_context ?? stringValue(confirmedReport, 'reproductionContext') ?? '-'}</dd></div>
-      <div><dt>Affected surface</dt><dd><span className="pill">{brief.affected_surface}</span></dd></div>
-      <div><dt>Missing info</dt><dd>{listText(brief.missing_info)}</dd></div>
+      <div>
+        <dt>Where</dt>
+        <dd>{brief.where_it_happens}</dd>
+      </div>
+      <div>
+        <dt>Actual behavior</dt>
+        <dd>{brief.actual_behavior}</dd>
+      </div>
+      <div>
+        <dt>Expected behavior</dt>
+        <dd>{brief.expected_behavior ?? stringValue(confirmedReport, 'expectedBehavior') ?? '-'}</dd>
+      </div>
+      <div>
+        <dt>Reproduction context</dt>
+        <dd>{brief.reproduction_context ?? stringValue(confirmedReport, 'reproductionContext') ?? '-'}</dd>
+      </div>
+      <div>
+        <dt>Affected surface</dt>
+        <dd>
+          <span className="pill">{brief.affected_surface}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Missing info</dt>
+        <dd>{listText(brief.missing_info)}</dd>
+      </div>
     </dl>
   );
 }
@@ -379,7 +468,9 @@ function ArtifactRow({ artifact }: { artifact: DashboardMediaArtifact }) {
     <article className="artifact-row">
       <div>
         <strong>{artifact.kind}</strong>
-        <span className="muted">{artifact.source} · {formatDate(artifact.created_at)}</span>
+        <span className="muted">
+          {artifact.source} · {formatDate(artifact.created_at)}
+        </span>
       </div>
       <p>{artifact.summary ?? 'No summary stored.'}</p>
       <code>{artifactName}</code>
@@ -402,7 +493,9 @@ function Timeline({ events }: { events: DashboardRunEvent[] }) {
         <li key={event.id}>
           <div>
             <strong>{event.title}</strong>{' '}
-            {event.status && <span className={`status-pill ${statusTone(event.status)}`}>{statusLabel(event.status)}</span>}
+            {event.status && (
+              <span className={`status-pill ${statusTone(event.status)}`}>{statusLabel(event.status)}</span>
+            )}
           </div>
           {event.detail && <div className="muted">{event.detail}</div>}
           <div className="t">

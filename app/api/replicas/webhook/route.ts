@@ -8,15 +8,21 @@
 // The raw payload is logged so we can tighten parsing from the first real delivery (`vercel logs`).
 import { persistEvidence } from '@/lib/insforge/evidence';
 import type { EvidencePayload } from '@/lib/insforge/types';
+import { hasWebhookToken, isAuthorizedWebhookForRun } from '@/lib/webhook-auth';
 
 export const runtime = 'nodejs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 export async function POST(req: Request): Promise<Response> {
+  // Cheap pre-check before reading the body: with a secret configured, every legitimate call
+  // carries the run token Reflex registered.
+  if (!hasWebhookToken(req)) {
+    return Response.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
   const raw = await req.text();
   const event = req.headers.get('x-replicas-event') ?? '';
-  console.log('[replicas-webhook]', event, raw.slice(0, 2000)); // refine parsing from this if needed
 
   const runId = raw.match(new RegExp(`replicas[_-](${UUID})`, 'i'))?.[1];
   const prUrl = raw.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/i)?.[0];
@@ -27,10 +33,18 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ ok: true, ignored: true, hadRunId: Boolean(runId) }, { status: 200 });
   }
 
+  // The registered webhook URL carries a token scoped to this run; reject writes to any other run.
+  if (!isAuthorizedWebhookForRun(req, runId)) {
+    return Response.json({ error: 'unauthorized' }, { status: 401 });
+  }
+  console.log('[replicas-webhook]', event, raw.slice(0, 2000)); // refine parsing from this if needed
+
   try {
     const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
     // Persist needs a real hypothesis_id — reuse the run's top diagnosed hypothesis.
-    const detail = await fetch(`${base}/api/runs/${runId}`, { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+    const detail = await fetch(`${base}/api/runs/${runId}`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .catch(() => ({}));
     const hypothesisId = detail?.hypotheses?.[0]?.id ?? 'replicas';
 
     const evidence: EvidencePayload = {

@@ -10,7 +10,7 @@ test('MVP migration creates every expected Reflex table', () => {
     assert.match(
       migration,
       new RegExp(`create table ${tableName} \\(`),
-      `missing create table statement for ${tableName}`
+      `missing create table statement for ${tableName}`,
     );
   }
 });

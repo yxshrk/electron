@@ -24,7 +24,7 @@ test('scripted fallback returns fixed evidence when the seeded bug is already fi
   mkdirSync(fixtureDir, { recursive: true });
   writeFileSync(
     join(fixtureDir, 'export.ts'),
-    'export function exportReportCsv(records, options) { return exportReportCsvBatched(records, options); }'
+    'export function exportReportCsv(records, options) { return exportReportCsvBatched(records, options); }',
   );
 
   const result = runScriptedFallback(input, { createPr: true, repoRoot });
@@ -38,7 +38,8 @@ test('scripted fallback returns fixed evidence when the seeded bug is already fi
 test('scripted fallback can create a PR through GitHub API', async (t) => {
   const calls: Array<{ url: string; method: string; body?: string }> = [];
   const originalFetch = globalThis.fetch;
-  const brokenSource = 'export function exportReportCsv(records, options) { return exportReportCsvUnbounded(records, options); }';
+  const brokenSource =
+    'export function exportReportCsv(records, options) { return exportReportCsvUnbounded(records, options); }';
 
   globalThis.fetch = (async (url, init) => {
     calls.push({

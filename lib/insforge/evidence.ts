@@ -1,32 +1,32 @@
-// Persist Replicas/scripted evidence (Luke deferred this to Yash's InsForge layer).
+// Persist Replicas/scripted evidence into the InsForge layer.
 // Writes an agent_runs row, a pull_requests row when a PR exists, and advances the run status
 // to reproduced / fixed / shipped (or a failure state) so the PR + final status reach Slack + the
 // dashboard. Called from /dispatch (inline scripted evidence) and /replicas/callback (live path).
-import { dbInsert } from "./db";
-import { setStatus } from "./status";
-import type { EvidencePayload, RunEventInput, RunStatus } from "./types";
+import { dbInsert } from './db';
+import { setStatus } from './status';
+import type { EvidencePayload, RunEventInput, RunStatus } from './types';
 
 // EvidencePayload.status values are all valid run statuses.
-const RUN_STATUS: Record<EvidencePayload["status"], RunStatus> = {
-  reproduced: "reproduced",
-  fixed: "fixed",
-  shipped: "shipped",
-  reproduction_failed: "reproduction_failed",
-  pr_failed: "pr_failed",
+const RUN_STATUS: Record<EvidencePayload['status'], RunStatus> = {
+  reproduced: 'reproduced',
+  fixed: 'fixed',
+  shipped: 'shipped',
+  reproduction_failed: 'reproduction_failed',
+  pr_failed: 'pr_failed',
 };
 
 function title(e: EvidencePayload): string {
   switch (e.status) {
-    case "shipped":
-      return e.prUrl ? "PR opened — fix shipped" : "Fix shipped";
-    case "fixed":
-      return "Fix verified in sandbox";
-    case "reproduced":
-      return "Bug reproduced in sandbox";
-    case "reproduction_failed":
-      return "Reproduction failed";
-    case "pr_failed":
-      return "PR creation failed";
+    case 'shipped':
+      return e.prUrl ? 'PR opened — fix shipped' : 'Fix shipped';
+    case 'fixed':
+      return 'Fix verified in sandbox';
+    case 'reproduced':
+      return 'Bug reproduced in sandbox';
+    case 'reproduction_failed':
+      return 'Reproduction failed';
+    case 'pr_failed':
+      return 'PR creation failed';
   }
 }
 
@@ -37,7 +37,7 @@ export interface PersistedEvidence {
 
 interface EvidenceTimelineEvent {
   status: RunStatus;
-  event: Omit<RunEventInput, "status">;
+  event: Omit<RunEventInput, 'status'>;
 }
 
 /**
@@ -49,7 +49,7 @@ interface EvidenceTimelineEvent {
  */
 export async function persistEvidence(evidence: EvidencePayload): Promise<PersistedEvidence> {
   // 1. agent_runs — the run that produced this evidence.
-  const agentRun = await dbInsert<{ id: string }>("agent_runs", {
+  const agentRun = await dbInsert<{ id: string }>('agent_runs', {
     hypothesis_id: evidence.hypothesisId,
     provider: evidence.provider,
     status: evidence.status,
@@ -61,7 +61,7 @@ export async function persistEvidence(evidence: EvidencePayload): Promise<Persis
   // 2. pull_requests — only when a PR was actually opened.
   let pullRequestId: string | undefined;
   if (evidence.prUrl) {
-    const pr = await dbInsert<{ id: string }>("pull_requests", {
+    const pr = await dbInsert<{ id: string }>('pull_requests', {
       run_id: evidence.runId,
       agent_run_id: agentRun.id,
       github_url: evidence.prUrl,
@@ -90,59 +90,59 @@ export async function persistEvidence(evidence: EvidencePayload): Promise<Persis
  */
 export function buildEvidenceTimelineEvents(
   evidence: EvidencePayload,
-  agentRunId: string
+  agentRunId: string,
 ): EvidenceTimelineEvent[] {
   const events: EvidenceTimelineEvent[] = [];
   const payload = evidencePayload(evidence, agentRunId);
 
-  if (["reproduced", "fixed", "shipped", "pr_failed"].includes(evidence.status)) {
+  if (['reproduced', 'fixed', 'shipped', 'pr_failed'].includes(evidence.status)) {
     events.push({
-      status: "reproduced",
+      status: 'reproduced',
       event: {
-        eventType: "bug.reproduced",
-        title: "Bug reproduced in sandbox",
-        detail: evidence.rootCause || evidence.verification || "",
+        eventType: 'bug.reproduced',
+        title: 'Bug reproduced in sandbox',
+        detail: evidence.rootCause || evidence.verification || '',
         payload,
-        actor: "replicas",
+        actor: 'replicas',
       },
     });
   }
 
-  if (["fixed", "shipped", "pr_failed"].includes(evidence.status)) {
+  if (['fixed', 'shipped', 'pr_failed'].includes(evidence.status)) {
     events.push({
-      status: "fixed",
+      status: 'fixed',
       event: {
-        eventType: "fix.verified",
-        title: "Fix written + tested",
-        detail: evidence.verification || evidence.fixSummary || "",
+        eventType: 'fix.verified',
+        title: 'Fix written + tested',
+        detail: evidence.verification || evidence.fixSummary || '',
         payload,
-        actor: "replicas",
+        actor: 'replicas',
       },
     });
   }
 
-  if (evidence.status === "shipped") {
+  if (evidence.status === 'shipped') {
     events.push({
-      status: "shipped",
+      status: 'shipped',
       event: {
-        eventType: evidence.prUrl ? "pr.opened" : "evidence.shipped",
+        eventType: evidence.prUrl ? 'pr.opened' : 'evidence.shipped',
         title: title(evidence),
-        detail: evidence.fixSummary || evidence.rootCause || evidence.verification || "",
+        detail: evidence.fixSummary || evidence.rootCause || evidence.verification || '',
         payload,
-        actor: "replicas",
+        actor: 'replicas',
       },
     });
   }
 
-  if (evidence.status === "reproduction_failed" || evidence.status === "pr_failed") {
+  if (evidence.status === 'reproduction_failed' || evidence.status === 'pr_failed') {
     events.push({
       status: RUN_STATUS[evidence.status],
       event: {
-        eventType: evidence.status === "pr_failed" ? "pr.failed" : "bug.reproduction_failed",
+        eventType: evidence.status === 'pr_failed' ? 'pr.failed' : 'bug.reproduction_failed',
         title: title(evidence),
-        detail: evidence.fixSummary || evidence.rootCause || evidence.verification || "",
+        detail: evidence.fixSummary || evidence.rootCause || evidence.verification || '',
         payload,
-        actor: "replicas",
+        actor: 'replicas',
       },
     });
   }

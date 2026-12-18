@@ -1,6 +1,6 @@
 // Gather nearby Slack context for /reflex-report: the latest N channel messages as raw
 // candidates + the latest few attachments. No LLM "+10 more" loop for the MVP (shared-contracts §3).
-// Output shapes match TECHNICAL_DOCUMENT.md §8 POST /api/runs/{runId}/context.
+// Output shapes match docs/TECHNICAL_DOCUMENT.md §8 POST /api/runs/{runId}/context.
 
 import { conversationsHistory } from './client';
 import type { SlackMessage } from './client';
@@ -18,8 +18,10 @@ function classifyKind(mimetype: string): SlackAttachment['kind'] {
   return 'other';
 }
 
-const REFLEX_BOT_TEXT = /^(reflex\b|🎥 reflex|⚡ reflex|🟡 reflex|open the reflex recorder|intake package confirmed|report confirmed)/i;
-const SECRET_TEXT = /\b(?:SLACK_[A-Z_]*TOKEN|SLACK_SIGNING_SECRET|[A-Z0-9_]*(?:TOKEN|SECRET|API_KEY|ACCESS_KEY|PRIVATE_KEY))\s*=\s*\S+|xox[baprs]-[A-Za-z0-9-]+|uak_[A-Za-z0-9]+/i;
+const REFLEX_BOT_TEXT =
+  /^(reflex\b|🎥 reflex|⚡ reflex|🟡 reflex|open the reflex recorder|intake package confirmed|report confirmed)/i;
+const SECRET_TEXT =
+  /\b(?:SLACK_[A-Z_]*TOKEN|SLACK_SIGNING_SECRET|[A-Z0-9_]*(?:TOKEN|SECRET|API_KEY|ACCESS_KEY|PRIVATE_KEY))\s*=\s*\S+|xox[baprs]-[A-Za-z0-9-]+|uak_[A-Za-z0-9]+/i;
 
 /**
  * Pull the latest `messageLimit` messages from a channel and the latest `attachments` files

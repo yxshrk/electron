@@ -1,115 +1,146 @@
 # Reflex
 
-> **Tag who you are — sales, CEO, engineer — describe what's wrong while Reflex watches your screen, and it diagnoses the real engineering problem and dispatches coder agents to fix it. From a complaint to a merged PR, without a single ticket written.**
+**From "the export just hangs" in Slack to a reproduced bug and a fix PR, without anyone writing a ticket.**
 
-Reflex closes the gap between the people who hit bugs and the people who fix them. Everyone else starts from a ticket. You start from a human pointing at their screen.
+[![CI](https://github.com/yxshrk/electron/actions/workflows/ci.yml/badge.svg)](https://github.com/yxshrk/electron/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-14-000000?logo=nextdotjs&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-pgvector-336791?logo=postgresql&logoColor=white)
 
-## Why this wins
+Reflex sits between the people who hit bugs and the people who fix them. A salesperson, founder or
+engineer reports a problem from Slack or records their screen while it happens. Reflex turns that
+into a confirmed bug brief, ranks hypotheses against the actual codebase, and dispatches a coding
+agent that has to **reproduce the failure before it is allowed to fix it**. The result is a pull
+request that links back to the original report.
 
-It clears all three bars judges score on:
+![Run detail: the confirmed report, normalized observation and the nine-stage pipeline](docs/images/run-detail.png)
 
-- **Original** — the role-tagged, screen-aware front end is something no other team will build. You don't start from a ticket; you start from a person describing a problem out loud while sharing their screen.
-- **Technically cool** — real-time multimodal screen understanding feeding an agentic reproduce-and-fix loop is a hard, legible system.
-- **Sponsor-native** — every sponsor gets a load-bearing job, not a logo slot.
+## How it works
 
-And it's defensible as a company: *"the gap between the people who hit bugs and the people who fix them"* is a real, expensive, universal problem.
+```mermaid
+flowchart LR
+    A["Slack /reflex-report<br/>or screen recorder"] --> B["Context + media<br/>stored on the run"]
+    B --> C["Draft bug brief"]
+    C --> D{"Human confirms<br/>in Slack"}
+    D --> E["Diagnose: role lens +<br/>code grounding"]
+    E --> F{"Approve<br/>dispatch"}
+    F --> G["Agent reproduces<br/>in a sandbox"]
+    G --> H["Fix + verify"]
+    H --> I["Pull request"]
+    I -. status pushed back .-> A
+```
 
-## The reflex arc (core loop)
+1. **Intake.** `/reflex-report` pulls the last 100 channel messages and 3 attachments. `/reflex-record`
+   opens a browser recorder that captures the screen, console and network activity.
+2. **Confirm.** Reflex drafts a structured brief (where, actual, expected, evidence, missing info) and
+   posts it to Slack with Confirm / Edit / Add attachment. Nothing expensive runs until a human confirms.
+3. **Diagnose.** The reporter's role sets the diagnostic lens: a CSM's "it hangs" is treated as a
+   reproducible fault, a founder's "reports feel slow" is broken into candidate causes. Hypotheses
+   are grounded in the target repo with pgvector code search and grep.
+4. **Dispatch.** After a second approval, the top hypothesis goes to a [Replicas](https://replicas.dev)
+   sandbox agent, or to a deterministic scripted fallback when no agent is configured.
+5. **Prove, fix, ship.** The agent must make the failing reproduction pass. Evidence (root cause, fix,
+   verification commands, PR link) is persisted and pushed back to the Slack thread and the dashboard.
 
-This is the architecture diagram.
+Every transition is an append-only `run_events` row, so Slack and the dashboard render the same state
+machine. Updates stream over Server-Sent Events.
 
-1. **Watch** — user tags their role and shares their screen; Reflex captures what they're looking at (the broken export screen, the spinning loader, the 500 page).
-2. **Listen** — they describe the problem in plain language ("every time I pull the big report it just hangs").
-3. **Diagnose** — Reflex fuses what it sees + what they said + the codebase into a structured engineering symptom and a ranked hypothesis tree.
-4. **Dispatch** — it spins up coder agents in sandboxes to chase the top hypotheses in parallel.
-5. **Verify** — agents reproduce the bug in a sandbox (proof, not a guess), localize it, write the fix.
-6. **Ship** — a green PR opens, linked back to the original screen + voice moment as the "source of truth."
+## Features
 
-## The special mechanic: the role tag changes the diagnostic lens
+- **Two-gate human-in-the-loop.** Confirm the report, then approve dispatch. Agents never spend
+  tokens on a misunderstood bug.
+- **Reproduction as proof.** Confidence comes from a failing command that starts passing, not from
+  a model's opinion.
+- **Role-aware diagnosis.** The same symptom gets differently scoped work for sales, product,
+  founders and engineers.
+- **Graceful degradation.** Without a model key, vision and diagnosis fall back to deterministic
+  segmentation. Without InsForge, the dashboard serves a demo fixture. Without Replicas, a scripted
+  agent opens a real PR through the GitHub API.
+- **Serverless-safe.** Background work runs through `waitUntil`, and gate cards are pushed from the
+  status writer, so they survive function timeouts.
 
-This is what makes it original rather than "voice-to-PR." The same complaint means different things from different roles, and Reflex translates accordingly:
+![Diagnoses overview dashboard](docs/images/dashboard.png)
 
-| Role | What they describe | What Reflex does |
-|---|---|---|
-| **Sales / CSM** | A customer-facing symptom | Maps it to a reproducible technical fault |
-| **CEO / founder** | A strategic frustration ("our onboarding feels slow") | Decomposes it into candidate engineering causes |
-| **Product** | A desired behavior | Treats it as a feature spec and scaffolds it |
-| **Engineer** | A technical symptom directly | Skips translation, goes straight to reproduction |
+## Tech stack
 
-The role tag is a routing decision that sets the translation depth and the agent's brief. On stage, demoing two roles describing the *same* screen and getting two correctly-scoped engineering actions is the "oh, that's clever" beat.
+| Layer | Choice |
+| --- | --- |
+| App and API | Next.js 14 (App Router, route handlers, Node runtime), React 18, TypeScript (strict) |
+| Data | [InsForge](https://insforge.dev): Postgres + pgvector, object storage for recordings |
+| Models | OpenRouter (vision on sampled frames, embeddings for code search) |
+| Agents | Replicas sandboxed coding agents, with a scripted GitHub API fallback |
+| Integrations | Slack slash commands, Block Kit, Events API; GitHub REST |
+| Hosting | Vercel (Fluid Compute, 300s route budget) |
 
-## Architecture, sponsor-mapped (each one load-bearing)
+## Getting started
 
-- **Gemini (multimodal / live)** — *the eyes and ears.* Continuous screen frames + voice → structured symptom. The only thing that can do real-time screen + speech understanding, so it's mandatory, not decorative. (Also the riskiest piece — see the discipline note.)
-- **Replicas** — *the engine and the proof.* Dispatches background coding agents (Claude Code / Codex) into sandboxed dev environments to reproduce, fix, and open PRs. Parallel hypothesis-chasing is the whole reason this isn't a toy: three sandboxes, three hypotheses, first one to reproduce wins.
-- **Devin (Cognition)** — *the second executor.* Handles the heavier "implement the fix / feature" task once a hypothesis is confirmed, so you can show two agent systems collaborating (Replicas triages, Devin builds). Judges love seeing sponsors compose.
-- **InsForge** — *the memory and the backend.* Holds codebase context, auth/storage, and — the graph lane — a growing map of "symptom → where it resolved," so the system gets smarter each session. This is the "real product" hook: accumulating institutional diagnostic memory.
-- **Vercel / v0** — *the face.* The live pipeline visualization (the reflex arc lighting up node by node) and the role-tagged capture UI.
-- **Limrun** *(optional stretch)* — if a symptom is about a mobile app, Limrun lets the agent reproduce it on a real iOS simulator. Powerful "we handle mobile too" beat — but cut it if time is tight.
+Requires Node.js 20 or later.
 
-## The hard part, and the discipline that protects you
+```bash
+git clone https://github.com/yxshrk/electron.git reflex
+cd reflex
+npm install
+cp .env.example .env.local   # works as-is for local exploration
+npm run dev
+```
 
-Real-time screen capture + live voice is a transcription/vision science project that will eat your whole day if you let it. **Fake the front honestly:** capture is real (browser `getDisplayMedia` screen-share is cheap), but script the demo around one or two pre-rehearsed symptom descriptions rather than open-mic robustness. The screen + voice is framing; the diagnosis → reproduction → fix pipeline is the product. Spend your real engineering hours there.
+With no credentials you can still:
 
-## The rigor that survives a sharp judge
+- open `http://localhost:3000/dashboard` to browse a complete demo run,
+- open `http://localhost:3000/test-fixtures/reports` to trigger the seeded export-hang bug,
+- run `npm run reflex:scripted-fallback` to see the agent's PR body and evidence as a dry run.
 
-The stab a good judge takes: *"how do you go from a vague sentence to the right bug in a real codebase?"*
+To run the full pipeline, fill in the InsForge, Slack, GitHub and (optionally) OpenRouter and
+Replicas variables documented in [`.env.example`](.env.example). Apply the SQL in [`migrations/`](migrations)
+to your Postgres database. See [`deploy/DEPLOY.md`](deploy/DEPLOY.md) for Vercel and Slack app setup.
 
-The answer: **you don't guess, you prove.** The agent's confidence is never an LLM opinion; it's *"I ran the export with a large dataset in a sandbox and it actually hung."* Reproduction is the proof. Own the ground truth: seed the demo repo with two or three real bugs that map to vague symptoms, so reproduction is verifiable and the trace is real.
+## Scripts
 
-## The demo arc (the movie)
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Next.js dev server |
+| `npm run check` | Typecheck, lint, format check and unit tests (what CI runs, minus the build) |
+| `npm test` | Unit tests (`node:test` via `tsx`) |
+| `npm run test:slack` | Slack signature, Block Kit and mock run-lifecycle checks |
+| `npm run test:export-large:repro` | Reproduce the seeded export hang (expected to fail) |
+| `npm run test:export-large:fixed` | Verify the known fix |
+| `npm run reflex:scripted-fallback` | Dry-run the scripted agent on the example dispatch input |
 
-A sales rep's voice plays over a shared screen of a spinning report: *"honestly the reporting's a nightmare, every time we pull the big exports it just hangs."*
+## Project structure
 
-On the projector, left to right, in real time:
+```text
+app/
+  api/runs/            run lifecycle: create, context, media, draft, confirm, diagnose, dispatch, SSE events
+  api/slack/           slash commands, interactivity and Events API (all signature-verified)
+  api/replicas/        agent webhook and evidence callback
+  dashboard/           run list and run detail views
+  debug/[runId]/       browser screen recorder
+  test-fixtures/       the deliberately buggy report export the agent fixes
+lib/
+  diagnosis/           segmentation, vision, role-lens diagnosis, report drafting
+  grounding/           repo indexing, pgvector search, grep hints
+  insforge/            database, storage, status writer and shared contract types
+  slack/               Web API client, Block Kit builders, backend client, request verification
+  dashboard/           read model and view helpers
+agent/replicas/        prompt building, Replicas dispatch, scripted fallback
+migrations/            Postgres schema (runs, events, evidence, pgvector code chunks)
+tests/                 unit tests
+docs/                  technical design, demo runbook, original pitch
+```
 
-> screen + words → structured symptom (*"report generation hangs on large datasets"*) → hypothesis tree (*unbounded query / missing pagination / timeout*) → Replicas agents fan out across sandboxes → one reproduces the hang → localizes the N+1 query → Devin implements the fix → green PR opens, linked to the original clip.
+## Security notes
 
-Ninety seconds, complaint to merged fix. **The kicker:** re-tag the same screen as "CEO" saying *"reports feel slow"* and watch the diagnosis re-scope. That's the closer.
+- Every Slack route verifies the request signature against the raw body with a five-minute replay
+  window, and rejects all requests when `SLACK_SIGNING_SECRET` is unset.
+- When `REPLICAS_WEBHOOK_SECRET` is set, the agent webhook only accepts a per-run HMAC token that
+  Reflex registers with the agent, and the internal evidence callback requires the secret in a header.
+- The InsForge service key is server-only and never sent to the browser.
+- The `/api/runs/*` routes are not authenticated yet. The browser recorder calls them directly, so
+  deploy behind your own auth or network controls before exposing Reflex beyond a trusted team.
 
-## Build / fake / name tiering (the cut lines)
+## Documentation
 
-- **Build (real, non-negotiable):** the diagnosis → hypothesis → sandbox-reproduction → PR pipeline on a seeded repo. This must genuinely run.
-- **Fake (scripted but live-looking):** screen capture + voice on rehearsed inputs; pre-indexed repo; pre-warmed sandboxes.
-- **Name (talked about, not built):** continuous always-on watching, the InsForge symptom-memory getting smarter over time, Limrun mobile path, multi-tenant. Say it's the roadmap; don't build it today.
-
-**Hard cut line if wifi dies:** reveal a pre-computed run instead of live execution. Never bet the demo on live sandbox spin-up over conference wifi.
-
-## Current MVP readiness checklist
-
-The detailed implementation plan lives in [TECHNICAL_DOCUMENT.md](./TECHNICAL_DOCUMENT.md). The
-operational demo runbook lives in [DEMO_RUNBOOK.md](./DEMO_RUNBOOK.md). The short version:
-
-P0 required for the demo:
-
-- Seeded export-hang bug with a failing repro command, large dataset fixture, known minimal fix,
-  verification command, and scripted fallback PR path.
-- InsForge Postgres schema, `run_events`, and `reflex-evidence` storage bucket.
-- Slack `/reflex-report` with latest 100 message fetch, latest 3 attachment fetch, and
-  Confirm/Edit/Add Attachment actions.
-- Core run APIs for context/media ingest, bug report draft, confirmation, intake package, diagnosis,
-  dispatch, and callback.
-- Prompt templates for bug report draft, diagnosis, Replicas dispatch, and PR body.
-- Tiny read-only dashboard: `/dashboard` and `/dashboard/{runId}`.
-
-P1 after the spine works:
-
-- Live `/reflex-record` recorder.
-- Real Replicas dispatch.
-- Vercel deployment.
-- Dashboard polish.
-- Realtime/SSE updates.
-- Parallel hypothesis fan-out.
-
-## What to verify before writing the execution doc
-
-- Replicas' exact dispatch surface and SDK for spinning up agents programmatically (vs. only from Slack/Linear/GitHub).
-- Whether Gemini's live API accepts continuous screen frames + audio, or whether you periodically POST screenshots.
-- InsForge's model-access and edge-function specifics for hosting the orchestration.
-- Devin's API entry point for handing off a confirmed fix.
-
-## The one thing that must be true
-
-> If a Replicas agent can reproduce a seeded bug in a sandbox and open a real PR from a structured symptom, you have a winning demo even if everything in front of it is scripted.
-
-Build that spine first, before you touch the screen-capture UI. The known failure mode is pivoting and front-loading the shiny part — resist it. **Spine first, face last.**
+- [Technical design](docs/TECHNICAL_DOCUMENT.md): contracts, state machine, prompts and data model
+- [Demo runbook](docs/DEMO_RUNBOOK.md): setup and rehearsal checklist
+- [Slack module](lib/slack/README.md): commands, flows and wire shapes
+- [Original pitch](docs/PITCH.md): the hackathon concept this grew from

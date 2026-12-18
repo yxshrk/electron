@@ -9,7 +9,7 @@ function token(): string {
   return t;
 }
 
-async function call<T = any>(method: string, body: Record<string, unknown>): Promise<T> {
+async function call<T = Record<string, unknown>>(method: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${SLACK_API}/${method}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json; charset=utf-8' },
@@ -47,8 +47,13 @@ export async function openModal(trigger_id: string, view: unknown): Promise<void
 }
 
 /** Get a file's metadata incl. the private download URL (url_private_download). */
-export async function fileInfo(file: string): Promise<{ url_private_download: string; mimetype: string; name: string }> {
-  const r = await call<{ file: { url_private_download: string; mimetype: string; name: string } }>('files.info', { file });
+export async function fileInfo(
+  file: string,
+): Promise<{ url_private_download: string; mimetype: string; name: string }> {
+  const r = await call<{ file: { url_private_download: string; mimetype: string; name: string } }>(
+    'files.info',
+    { file },
+  );
   return r.file;
 }
 

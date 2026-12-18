@@ -1,5 +1,6 @@
-import type { EvidencePayload } from '../../../../agent/replicas/types';
+import type { EvidencePayload } from '@/agent/replicas/types';
 import { persistEvidence } from '@/lib/insforge/evidence';
+import { isAuthorizedInternalCallback } from '@/lib/webhook-auth';
 
 export const runtime = 'nodejs';
 
@@ -8,9 +9,13 @@ export const runtime = 'nodejs';
  *
  * @param request HTTP request containing an evidence payload.
  * @returns JSON response confirming persistence.
- * @sideEffects Writes agent_runs + pull_requests and advances reflex_runs.status (Yash's layer).
+ * @sideEffects Writes agent_runs + pull_requests and advances reflex_runs.status.
  */
 export async function POST(request: Request): Promise<Response> {
+  if (!isAuthorizedInternalCallback(request)) {
+    return Response.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
   try {
     const payload = await request.json();
     const evidence = normalizeEvidencePayload(payload);
@@ -21,15 +26,12 @@ export async function POST(request: Request): Promise<Response> {
         status: 'accepted',
         evidence,
         persistence: 'persisted',
-        ...persisted
+        ...persisted,
       },
-      { status: 202 }
+      { status: 202 },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : String(error) },
-      { status: 400 }
-    );
+    return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 400 });
   }
 }
 
@@ -56,6 +58,6 @@ function normalizeEvidencePayload(payload: unknown): EvidencePayload {
     verification: candidate.verification ?? '',
     logsUrl: candidate.logsUrl,
     prUrl: candidate.prUrl,
-    provider: candidate.provider ?? 'replicas'
+    provider: candidate.provider ?? 'replicas',
   };
 }

@@ -1,18 +1,13 @@
 // POST /api/runs/{runId}/draft-bug-brief
 // Reads the stored debug-capture (or Slack context) observation and drafts a confirmable report (C2).
-import { NextRequest, NextResponse } from "next/server";
-import { dbInsert, dbSelect, getRun } from "@/lib/insforge/db";
-import { setStatus } from "@/lib/insforge/status";
-import { draftReport } from "@/lib/diagnosis/report";
-import { shortKey } from "@/lib/ids";
-import type {
-  BugBriefRow,
-  EvidenceSummaryItem,
-  ReflexRunRow,
-  ReportDraft,
-} from "@/lib/insforge/types";
+import { NextRequest, NextResponse } from 'next/server';
+import { dbInsert, dbSelect, getRun } from '@/lib/insforge/db';
+import { setStatus } from '@/lib/insforge/status';
+import { draftReport } from '@/lib/diagnosis/report';
+import { shortKey } from '@/lib/ids';
+import type { BugBriefRow, EvidenceSummaryItem, ReflexRunRow, ReportDraft } from '@/lib/insforge/types';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 
 interface ObservationRow {
   id: string;
@@ -36,18 +31,15 @@ interface ObservationRow {
 export async function POST(req: NextRequest, { params }: { params: { runId: string } }) {
   const { runId } = params;
   const run = await getRun<ReflexRunRow>(runId);
-  if (!run) return NextResponse.json({ error: "run not found" }, { status: 404 });
+  if (!run) return NextResponse.json({ error: 'run not found' }, { status: 404 });
 
   const observations = await dbSelect<ObservationRow>(
-    "observations",
-    `run_id=eq.${runId}&order=created_at.desc&limit=1`
+    'observations',
+    `run_id=eq.${runId}&order=created_at.desc&limit=1`,
   );
   const obs = observations[0];
   const symptomSeed =
-    obs?.visible_state?.symptomSeed ||
-    obs?.transcript ||
-    run.command_text ||
-    "Captured issue";
+    obs?.visible_state?.symptomSeed || obs?.transcript || run.command_text || 'Captured issue';
   const segment = {
     visibleState: obs?.visible_state ?? {},
     evidenceSummary: obs?.visible_state?.evidenceSummary ?? commandEvidence(run.command_text),
@@ -62,9 +54,9 @@ export async function POST(req: NextRequest, { params }: { params: { runId: stri
     notes: obs?.visible_state?.notes ?? run.command_text,
   });
 
-  const brief = await dbInsert<BugBriefRow>("bug_briefs", {
+  const brief = await dbInsert<BugBriefRow>('bug_briefs', {
     run_id: runId,
-    brief_key: shortKey("brief"),
+    brief_key: shortKey('brief'),
     where_it_happens: fields.whereItHappens,
     actual_behavior: fields.actualBehavior,
     expected_behavior: fields.expectedBehavior ?? null,
@@ -73,12 +65,12 @@ export async function POST(req: NextRequest, { params }: { params: { runId: stri
     evidence_summary: fields.evidenceSummary,
     missing_info: fields.missingInfo,
     agent_prompt_preview: fields.agentPromptPreview,
-    status: "needs_confirmation",
+    status: 'needs_confirmation',
   });
 
-  await setStatus(runId, "report_drafted", {
-    eventType: "report.drafted",
-    title: "Bug report drafted",
+  await setStatus(runId, 'report_drafted', {
+    eventType: 'report.drafted',
+    title: 'Bug report drafted',
     detail: fields.actualBehavior,
     payload: { bugBriefId: brief.id, symptomSeed },
   });
@@ -86,7 +78,7 @@ export async function POST(req: NextRequest, { params }: { params: { runId: stri
   const draft: ReportDraft = {
     runId,
     bugBriefId: brief.id,
-    status: "needs_confirmation",
+    status: 'needs_confirmation',
     whereItHappens: fields.whereItHappens,
     actualBehavior: fields.actualBehavior,
     expectedBehavior: fields.expectedBehavior,
@@ -108,5 +100,5 @@ export async function POST(req: NextRequest, { params }: { params: { runId: stri
  */
 function commandEvidence(commandText: string): EvidenceSummaryItem[] {
   const text = commandText.trim();
-  return text ? [{ kind: "slack_command", summary: text }] : [];
+  return text ? [{ kind: 'slack_command', summary: text }] : [];
 }

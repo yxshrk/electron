@@ -17,10 +17,10 @@ export function insforgeConfig(): InsforgeConfig {
   const serviceKey = process.env.INSFORGE_SERVICE_KEY;
   if (!projectUrl || !serviceKey) {
     throw new Error(
-      "Missing INSFORGE_PROJECT_URL or INSFORGE_SERVICE_KEY. Copy .env.example to .env.local and fill them in."
+      'Missing INSFORGE_PROJECT_URL or INSFORGE_SERVICE_KEY. Copy .env.example to .env.local and fill them in.',
     );
   }
-  return { projectUrl: projectUrl.replace(/\/$/, ""), serviceKey };
+  return { projectUrl: projectUrl.replace(/\/$/, ''), serviceKey };
 }
 
-export const EVIDENCE_BUCKET = "reflex-evidence";
+export const EVIDENCE_BUCKET = 'reflex-evidence';

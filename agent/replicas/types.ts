@@ -1,9 +1,4 @@
-export type EvidenceStatus =
-  | 'reproduced'
-  | 'fixed'
-  | 'shipped'
-  | 'reproduction_failed'
-  | 'pr_failed';
+export type EvidenceStatus = 'reproduced' | 'fixed' | 'shipped' | 'reproduction_failed' | 'pr_failed';
 
 export interface DispatchInput {
   runId: string;

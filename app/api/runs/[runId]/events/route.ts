@@ -1,10 +1,10 @@
 // GET /api/runs/{runId}/events -> Server-Sent Events stream of run_events (C6).
 // Slack and the dashboard subscribe here for the live pipeline timeline. Vercel = SSE, not WS
 // Falls back gracefully: clients can also poll GET /api/runs/{runId}.
-import { NextRequest } from "next/server";
-import { dbSelect } from "@/lib/insforge/db";
+import { NextRequest } from 'next/server';
+import { dbSelect } from '@/lib/insforge/db';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 interface RunEventRow {
@@ -17,7 +17,13 @@ interface RunEventRow {
   created_at: string;
 }
 
-const TERMINAL = new Set(["shipped", "diagnosis_failed", "dispatch_failed", "reproduction_failed", "pr_failed"]);
+const TERMINAL = new Set([
+  'shipped',
+  'diagnosis_failed',
+  'dispatch_failed',
+  'reproduction_failed',
+  'pr_failed',
+]);
 
 /**
  * Streams run_events updates for one Reflex run using Server-Sent Events.
@@ -40,13 +46,13 @@ export async function GET(_req: NextRequest, { params }: { params: { runId: stri
       const seen = new Set<string>();
       const poll = async () => {
         const rows = await dbSelect<RunEventRow>(
-          "run_events",
-          `run_id=eq.${runId}&order=created_at.asc&limit=200`
+          'run_events',
+          `run_id=eq.${runId}&order=created_at.asc&limit=200`,
         );
         for (const row of rows) {
           if (seen.has(row.id)) continue;
           seen.add(row.id);
-          send("run-event", {
+          send('run-event', {
             runId,
             eventType: row.event_type,
             status: row.status,
@@ -68,9 +74,9 @@ export async function GET(_req: NextRequest, { params }: { params: { runId: stri
           done = await poll();
         }
       } catch (e) {
-        send("error", { message: String(e) });
+        send('error', { message: String(e) });
       } finally {
-        send("done", { runId });
+        send('done', { runId });
         controller.close();
       }
     },
@@ -81,9 +87,9 @@ export async function GET(_req: NextRequest, { params }: { params: { runId: stri
 
   return new Response(stream, {
     headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
     },
   });
 }

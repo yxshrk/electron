@@ -6,11 +6,11 @@
 // exportReportCsvUnbounded() and 504. The whole buggy app — UI, this endpoint's logic, and the
 // fixable module — lives under app/test-fixtures/, which is the exact subtree grounding greps and
 // the fix patches. One bug, one source of truth: grounded file == fixed file (no demo seam).
-import { NextRequest, NextResponse } from "next/server";
-import { createLargeReportFixture } from "@/app/test-fixtures/reports/report-fixture";
-import { exportReportCsv } from "@/app/test-fixtures/reports/export";
+import { NextRequest, NextResponse } from 'next/server';
+import { createLargeReportFixture } from '@/app/test-fixtures/reports/report-fixture';
+import { exportReportCsv } from '@/app/test-fixtures/reports/export';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 export const maxDuration = 30;
 
 // Above this row count the unbounded synchronous exporter gives up. Matches the seeded bug's budget
@@ -18,7 +18,7 @@ export const maxDuration = 30;
 const SYNCHRONOUS_ROW_BUDGET = 10_000;
 
 export async function GET(req: NextRequest) {
-  const rows = Number(req.nextUrl.searchParams.get("rows") ?? "100");
+  const rows = Number(req.nextUrl.searchParams.get('rows') ?? '100');
 
   // Simulate the unbounded synchronous load: wall-clock grows with row count (caps at 6s) so the
   // recorder captures a visible hang before the failure — the "export was slow then 504'd" timeline.
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
         rows,
         elapsedMs: Math.round(workMs),
       },
-      { status: 504 }
+      { status: 504 },
     );
   }
 }

@@ -1,19 +1,28 @@
 {
-  "name": "reflex-demo",
+  "name": "reflex",
+  "version": "0.1.0",
+  "description": "Turn a screen-share and a vague complaint into a reproduced bug and a fix PR.",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "lint": "next lint --dir app --dir lib --dir agent --dir scripts --dir tests",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:slack": "tsx scripts/test-slack.ts",
     "test": "tsx --test tests/*.spec.ts",
     "test:export-large:repro": "tsx scripts/reproduce-export-hang.ts",
     "test:export-large:fixed": "tsx scripts/verify-export-fix.ts",
     "reflex:prompt": "tsx agent/run.ts prompt agent/examples/dispatch-input.json",
     "reflex:scripted-fallback": "tsx agent/run.ts scripted-fallback agent/examples/dispatch-input.json",
-    "reflex:scripted-fallback:create": "tsx agent/run.ts scripted-fallback agent/examples/dispatch-input.json --create-pr"
+    "reflex:scripted-fallback:create": "tsx agent/run.ts scripted-fallback agent/examples/dispatch-input.json --create-pr",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
   },
   "dependencies": {
     "@vercel/functions": "^3.6.2",
@@ -25,6 +34,11 @@
     "@types/node": "^20.14.10",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.5",
+    "prettier": "^3.10.3",
     "tsx": "^4.20.4",
     "typescript": "^5.5.4"
   }

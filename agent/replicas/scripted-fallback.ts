@@ -44,7 +44,7 @@ const FIXED_DEFAULT_CALL = 'return exportReportCsvBatched(records, options);';
  */
 export function runScriptedFallback(
   input: DispatchInput,
-  options: ScriptedFallbackOptions = {}
+  options: ScriptedFallbackOptions = {},
 ): ScriptedFallbackRun {
   const branchName = buildFallbackBranchName(input);
   const evidence = buildScriptedEvidence(input, options.createPr ? 'shipped' : 'fixed');
@@ -57,7 +57,7 @@ export function runScriptedFallback(
       failingCommand: FAILING_COMMAND,
       passingCommand: PASSING_COMMAND,
       prBody,
-      evidence
+      evidence,
     };
   }
 
@@ -69,7 +69,7 @@ export function runScriptedFallback(
       failingCommand: FAILING_COMMAND,
       passingCommand: PASSING_COMMAND,
       prBody,
-      evidence: buildScriptedEvidence(input, 'fixed')
+      evidence: buildScriptedEvidence(input, 'fixed'),
     };
   }
 
@@ -93,8 +93,8 @@ export function runScriptedFallback(
     evidence: {
       ...evidence,
       status: 'shipped',
-      prUrl
-    }
+      prUrl,
+    },
   };
 }
 
@@ -108,7 +108,7 @@ export function runScriptedFallback(
  */
 export async function runScriptedFallbackViaGitHub(
   input: DispatchInput,
-  options: GitHubApiFallbackOptions = {}
+  options: GitHubApiFallbackOptions = {},
 ): Promise<ScriptedFallbackRun> {
   const token = options.token ?? process.env.GITHUB_TOKEN;
   if (!token) {
@@ -130,7 +130,7 @@ export async function runScriptedFallbackViaGitHub(
       failingCommand: FAILING_COMMAND,
       passingCommand: PASSING_COMMAND,
       prBody,
-      evidence: buildScriptedEvidence(input, 'fixed')
+      evidence: buildScriptedEvidence(input, 'fixed'),
     };
   }
 
@@ -140,10 +140,27 @@ export async function runScriptedFallbackViaGitHub(
 
   const branchFile = await getGitHubFileContent(apiBaseUrl, token, repo, EXPORT_FILE, branchName);
   if (!isKnownExportFixSource(branchFile.source)) {
-    await updateGitHubFile(apiBaseUrl, token, repo, EXPORT_FILE, branchName, branchFile.sha, fixedSource, input);
+    await updateGitHubFile(
+      apiBaseUrl,
+      token,
+      repo,
+      EXPORT_FILE,
+      branchName,
+      branchFile.sha,
+      fixedSource,
+      input,
+    );
   }
 
-  const prUrl = await createOrFindGitHubPullRequest(apiBaseUrl, token, repo, branchName, baseBranch, input, prBody);
+  const prUrl = await createOrFindGitHubPullRequest(
+    apiBaseUrl,
+    token,
+    repo,
+    branchName,
+    baseBranch,
+    input,
+    prBody,
+  );
 
   return {
     branchName,
@@ -153,8 +170,8 @@ export async function runScriptedFallbackViaGitHub(
     prBody,
     evidence: {
       ...evidence,
-      prUrl
-    }
+      prUrl,
+    },
   };
 }
 
@@ -225,7 +242,7 @@ function applyKnownExportFixToSource(source: string): string {
  *
  * @param input Confirmed dispatch input from diagnosis.
  * @param status Evidence status to return.
- * @returns Evidence payload for Yash's persistence layer.
+ * @returns Evidence payload for the persistence layer.
  * @sideEffects None.
  */
 function buildScriptedEvidence(input: DispatchInput, status: EvidencePayload['status']): EvidencePayload {
@@ -236,7 +253,7 @@ function buildScriptedEvidence(input: DispatchInput, status: EvidencePayload['st
     rootCause: 'Report export uses the unbounded synchronous export path for large datasets.',
     fixSummary: 'Route the default export through the bounded batched exporter.',
     verification: 'Large export fixture completes under the demo timeout with the default export path.',
-    provider: 'scripted'
+    provider: 'scripted',
   };
 }
 
@@ -250,7 +267,7 @@ function buildScriptedEvidence(input: DispatchInput, status: EvidencePayload['st
 function assertCleanWorktree(repoRoot: string): void {
   const status = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], {
     cwd: repoRoot,
-    encoding: 'utf8'
+    encoding: 'utf8',
   });
 
   if (status.trim()) {
@@ -308,7 +325,7 @@ function createPullRequest(repoRoot: string, input: DispatchInput, prBody: strin
     '--title',
     `[Reflex] Fix large report export for ${input.runId}`,
     '--body-file',
-    bodyFile
+    bodyFile,
   ]).trim();
 }
 
@@ -346,11 +363,16 @@ function parseGitHubRepo(repoUrl: string): GitHubRepo {
  * @returns Commit SHA for the branch ref.
  * @sideEffects Performs a GitHub API request.
  */
-async function getGitHubBranchSha(apiBaseUrl: string, token: string, repo: GitHubRepo, branch: string): Promise<string> {
+async function getGitHubBranchSha(
+  apiBaseUrl: string,
+  token: string,
+  repo: GitHubRepo,
+  branch: string,
+): Promise<string> {
   const ref = await githubRequest<{ object: { sha: string } }>(
     apiBaseUrl,
     token,
-    `/repos/${repo.owner}/${repo.name}/git/ref/heads/${branch}`
+    `/repos/${repo.owner}/${repo.name}/git/ref/heads/${branch}`,
   );
   return ref.object.sha;
 }
@@ -371,15 +393,19 @@ async function createGitHubBranch(
   token: string,
   repo: GitHubRepo,
   branch: string,
-  sha: string
+  sha: string,
 ): Promise<void> {
   try {
     await githubRequest(apiBaseUrl, token, `/repos/${repo.owner}/${repo.name}/git/refs`, {
       method: 'POST',
-      body: JSON.stringify({ ref: `refs/heads/${branch}`, sha })
+      body: JSON.stringify({ ref: `refs/heads/${branch}`, sha }),
     });
   } catch (error) {
-    if (error instanceof GitHubRequestError && error.status === 422 && error.body.includes('Reference already exists')) {
+    if (
+      error instanceof GitHubRequestError &&
+      error.status === 422 &&
+      error.body.includes('Reference already exists')
+    ) {
       return;
     }
     throw error;
@@ -402,19 +428,19 @@ async function getGitHubFileContent(
   token: string,
   repo: GitHubRepo,
   path: string,
-  ref: string
+  ref: string,
 ): Promise<GitHubFileContent> {
   const file = await githubRequest<{ content: string; encoding: string; sha: string }>(
     apiBaseUrl,
     token,
-    `/repos/${repo.owner}/${repo.name}/contents/${path}?ref=${encodeURIComponent(ref)}`
+    `/repos/${repo.owner}/${repo.name}/contents/${path}?ref=${encodeURIComponent(ref)}`,
   );
   if (file.encoding !== 'base64') {
     throw new Error(`Unsupported GitHub content encoding for ${path}: ${file.encoding}`);
   }
   return {
     sha: file.sha,
-    source: Buffer.from(file.content.replace(/\n/g, ''), 'base64').toString('utf8')
+    source: Buffer.from(file.content.replace(/\n/g, ''), 'base64').toString('utf8'),
   };
 }
 
@@ -440,7 +466,7 @@ async function updateGitHubFile(
   branch: string,
   sha: string,
   source: string,
-  input: DispatchInput
+  input: DispatchInput,
 ): Promise<void> {
   await githubRequest(apiBaseUrl, token, `/repos/${repo.owner}/${repo.name}/contents/${path}`, {
     method: 'PUT',
@@ -448,8 +474,8 @@ async function updateGitHubFile(
       branch,
       sha,
       message: `reflex: fix large report export for ${input.runId}`,
-      content: Buffer.from(source, 'utf8').toString('base64')
-    })
+      content: Buffer.from(source, 'utf8').toString('base64'),
+    }),
   });
 }
 
@@ -473,18 +499,23 @@ async function createOrFindGitHubPullRequest(
   branch: string,
   baseBranch: string,
   input: DispatchInput,
-  prBody: string
+  prBody: string,
 ): Promise<string> {
   try {
-    const pr = await githubRequest<{ html_url: string }>(apiBaseUrl, token, `/repos/${repo.owner}/${repo.name}/pulls`, {
-      method: 'POST',
-      body: JSON.stringify({
-        title: `[Reflex] Fix large report export for ${input.runId}`,
-        head: branch,
-        base: baseBranch,
-        body: prBody
-      })
-    });
+    const pr = await githubRequest<{ html_url: string }>(
+      apiBaseUrl,
+      token,
+      `/repos/${repo.owner}/${repo.name}/pulls`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          title: `[Reflex] Fix large report export for ${input.runId}`,
+          head: branch,
+          base: baseBranch,
+          body: prBody,
+        }),
+      },
+    );
     return pr.html_url;
   } catch (error) {
     if (!(error instanceof GitHubRequestError) || error.status !== 422) throw error;
@@ -510,17 +541,17 @@ async function findExistingGitHubPullRequest(
   token: string,
   repo: GitHubRepo,
   branch: string,
-  baseBranch: string
+  baseBranch: string,
 ): Promise<string | undefined> {
   const qs = new URLSearchParams({
     head: `${repo.owner}:${branch}`,
     base: baseBranch,
-    state: 'open'
+    state: 'open',
   });
   const prs = await githubRequest<Array<{ html_url: string }>>(
     apiBaseUrl,
     token,
-    `/repos/${repo.owner}/${repo.name}/pulls?${qs.toString()}`
+    `/repos/${repo.owner}/${repo.name}/pulls?${qs.toString()}`,
   );
   return prs[0]?.html_url;
 }
@@ -539,7 +570,7 @@ async function githubRequest<T = unknown>(
   apiBaseUrl: string,
   token: string,
   path: string,
-  init: RequestInit = {}
+  init: RequestInit = {},
 ): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...init,
@@ -548,8 +579,8 @@ async function githubRequest<T = unknown>(
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
       'X-GitHub-Api-Version': '2022-11-28',
-      ...init.headers
-    }
+      ...init.headers,
+    },
   });
 
   if (!response.ok) {
@@ -569,7 +600,7 @@ class GitHubRequestError extends Error {
    */
   constructor(
     readonly status: number,
-    readonly body: string
+    readonly body: string,
   ) {
     super(`GitHub API request failed (${status}): ${body.slice(0, 300)}`);
   }

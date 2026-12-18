@@ -18,7 +18,7 @@ export interface DispatchOptions {
  */
 export async function dispatchConfirmedHypothesis(
   input: DispatchInput,
-  options: DispatchOptions = {}
+  options: DispatchOptions = {},
 ): Promise<DispatchResult> {
   const prompt = buildReplicasPrompt(input);
   const taskName = buildReplicasTaskName(input);
@@ -33,7 +33,7 @@ export async function dispatchConfirmedHypothesis(
       taskName,
       taskTitle,
       prompt,
-      evidence: fallback.evidence
+      evidence: fallback.evidence,
     };
   }
 
@@ -45,7 +45,7 @@ export async function dispatchConfirmedHypothesis(
     taskName,
     taskTitle,
     prompt,
-    replicasTask
+    replicasTask,
   };
 }
 
@@ -59,7 +59,7 @@ export async function dispatchConfirmedHypothesis(
  */
 async function runScriptedFallbackForRuntime(
   input: DispatchInput,
-  options: DispatchOptions
+  options: DispatchOptions,
 ): Promise<ScriptedFallbackRun> {
   if (options.createPr && shouldUseGitHubApiScriptedFallback()) {
     return runScriptedFallbackViaGitHub(input);

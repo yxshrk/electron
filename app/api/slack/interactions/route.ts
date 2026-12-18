@@ -1,12 +1,12 @@
 // POST /api/slack/interactions - Confirm / Edit Report / Add Attachment + modal submit.
 // Slack sends application/x-www-form-urlencoded with a `payload` JSON field; ack within 3s.
 
-import { verifySlackRequest } from '../../../../lib/slack/verify';
-import { openModal, postMessage, updateMessage } from '../../../../lib/slack/client';
-import { dispatchStartedBlocks, editModal } from '../../../../lib/slack/blocks';
-import { confirmBugBrief, dispatch, getDraft } from '../../../../lib/slack/backend';
-import { background } from '../../../../lib/slack/after';
-import type { ConfirmInput } from '../../../../lib/slack/contracts';
+import { isSignedSlackRequest } from '@/lib/slack/verify';
+import { openModal, postMessage, updateMessage } from '@/lib/slack/client';
+import { dispatchStartedBlocks, editModal } from '@/lib/slack/blocks';
+import { confirmBugBrief, dispatch, getDraft } from '@/lib/slack/backend';
+import { background } from '@/lib/slack/after';
+import type { ConfirmInput } from '@/lib/slack/contracts';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300; // confirm cascades diagnose server-side; keep alive on Vercel
@@ -20,12 +20,7 @@ export const maxDuration = 300; // confirm cascades diagnose server-side; keep a
  */
 export async function POST(req: Request): Promise<Response> {
   const rawBody = await req.text();
-  if (!verifySlackRequest({
-    signingSecret: process.env.SLACK_SIGNING_SECRET ?? '',
-    signature: req.headers.get('x-slack-signature'),
-    timestamp: req.headers.get('x-slack-request-timestamp'),
-    rawBody,
-  })) {
+  if (!isSignedSlackRequest(req, rawBody)) {
     return new Response('invalid signature', { status: 401 });
   }
 
@@ -58,8 +53,18 @@ export async function POST(req: Request): Promise<Response> {
       case 'reflex_add_attachment':
         if (channel) {
           await postMessage({
-            channel, thread_ts: threadTs, text: 'Add an attachment',
-            blocks: [{ type: 'section', text: { type: 'mrkdwn', text: 'Upload a screenshot or recording *in this thread* and I will fold it into the report.' } }],
+            channel,
+            thread_ts: threadTs,
+            text: 'Add an attachment',
+            blocks: [
+              {
+                type: 'section',
+                text: {
+                  type: 'mrkdwn',
+                  text: 'Upload a screenshot or recording *in this thread* and I will fold it into the report.',
+                },
+              },
+            ],
           });
         }
         return new Response('', { status: 200 });
@@ -91,7 +96,7 @@ export async function POST(req: Request): Promise<Response> {
  * @param runId Reflex run ID.
  * @param input Optional edited fields and confirmation metadata.
  * @returns Nothing.
- * @sideEffects Calls Yash's confirm and diagnose APIs in the background.
+ * @sideEffects Calls the confirm and diagnose run APIs in the background.
  */
 function confirmInBackground(runId: string, input: ConfirmInput = {}): void {
   background(confirmBugBrief(runId, input));
@@ -102,7 +107,7 @@ function confirmInBackground(runId: string, input: ConfirmInput = {}): void {
  *
  * @param runId Reflex run ID.
  * @returns Nothing.
- * @sideEffects Calls Yash's /dispatch orchestrator (→ Replicas / scripted fallback → PR).
+ * @sideEffects Calls the /dispatch orchestrator (→ Replicas / scripted fallback → PR).
  */
 function dispatchInBackground(runId: string): void {
   background(dispatch(runId, { createPr: true }));

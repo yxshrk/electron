@@ -79,7 +79,7 @@ export function buildPullRequestBody(
   input: DispatchInput,
   evidence: EvidencePayload,
   failingCommand: string,
-  passingCommand: string
+  passingCommand: string,
 ): string {
   return `## Reflex Fix
 

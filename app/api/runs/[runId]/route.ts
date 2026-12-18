@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getDashboardRunDetail } from "@/lib/dashboard/read-model";
+import { NextRequest, NextResponse } from 'next/server';
+import { getDashboardRunDetail } from '@/lib/dashboard/read-model';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 
 /**
  * Reads one dashboard run detail bundle by database ID or run key.
@@ -13,7 +13,7 @@ export const runtime = "nodejs";
  */
 export async function GET(_req: NextRequest, { params }: { params: { runId: string } }) {
   const detail = await getDashboardRunDetail(params.runId);
-  if (!detail) return NextResponse.json({ error: "run not found" }, { status: 404 });
+  if (!detail) return NextResponse.json({ error: 'run not found' }, { status: 404 });
   return NextResponse.json({
     ...detail,
     media: detail.mediaArtifacts,

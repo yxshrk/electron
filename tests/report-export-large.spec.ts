@@ -6,10 +6,7 @@ import { exportReportCsv, exportReportCsvBatched } from '../app/test-fixtures/re
 test('default seeded export path reproduces the large report failure', () => {
   const rows = createLargeReportFixture();
 
-  assert.throws(
-    () => exportReportCsv(rows),
-    /Report export exceeded the synchronous row budget/
-  );
+  assert.throws(() => exportReportCsv(rows), /Report export exceeded the synchronous row budget/);
 });
 
 test('known batched fix exports the large report fixture', () => {

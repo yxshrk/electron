@@ -27,7 +27,7 @@ export function createLargeReportFixture(rowCount = 12000): ReportRow[] {
       region: REGIONS[index % REGIONS.length],
       amountCents: 10000 + index * 37,
       status: STATUSES[index % STATUSES.length],
-      updatedAt: new Date(Date.UTC(2026, 5, 6, 12, index % 60, 0)).toISOString()
+      updatedAt: new Date(Date.UTC(2026, 5, 6, 12, index % 60, 0)).toISOString(),
     };
   });
 }

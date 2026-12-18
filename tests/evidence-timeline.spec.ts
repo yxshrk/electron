@@ -17,19 +17,27 @@ const shippedEvidence: EvidencePayload = {
 test('shipped evidence creates reproduced, fixed, and PR-opened timeline events', () => {
   const events = buildEvidenceTimelineEvents(shippedEvidence, 'agent_123');
 
-  assert.deepEqual(events.map((event) => event.status), ['reproduced', 'fixed', 'shipped']);
-  assert.deepEqual(events.map((event) => event.event.eventType), [
-    'bug.reproduced',
-    'fix.verified',
-    'pr.opened',
-  ]);
+  assert.deepEqual(
+    events.map((event) => event.status),
+    ['reproduced', 'fixed', 'shipped'],
+  );
+  assert.deepEqual(
+    events.map((event) => event.event.eventType),
+    ['bug.reproduced', 'fix.verified', 'pr.opened'],
+  );
   assert.equal(events[2].event.payload?.prUrl, shippedEvidence.prUrl);
   assert.equal(events[2].event.payload?.agentRunId, 'agent_123');
 });
 
 test('PR failure preserves reproduced and fixed milestones before failing', () => {
-  const events = buildEvidenceTimelineEvents({ ...shippedEvidence, status: 'pr_failed', prUrl: undefined }, 'agent_123');
+  const events = buildEvidenceTimelineEvents(
+    { ...shippedEvidence, status: 'pr_failed', prUrl: undefined },
+    'agent_123',
+  );
 
-  assert.deepEqual(events.map((event) => event.status), ['reproduced', 'fixed', 'pr_failed']);
+  assert.deepEqual(
+    events.map((event) => event.status),
+    ['reproduced', 'fixed', 'pr_failed'],
+  );
   assert.equal(events[2].event.eventType, 'pr.failed');
 });

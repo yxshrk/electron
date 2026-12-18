@@ -13,7 +13,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
   { status: 'dispatched', label: 'Dispatch', detail: 'Agents started in sandboxes' },
   { status: 'reproduced', label: 'Repro', detail: 'Failure reproduced with evidence' },
   { status: 'fixed', label: 'Fix', detail: 'Patch written and verified' },
-  { status: 'shipped', label: 'PR', detail: 'Pull request opened' }
+  { status: 'shipped', label: 'PR', detail: 'Pull request opened' },
 ];
 
 /**
@@ -38,7 +38,15 @@ export function statusTone(status: string): string {
   if (status.includes('failed') || status === 'rejected') return 'bad';
   if (['shipped', 'fixed', 'reproduced', 'diagnosed', 'confirmed'].includes(status)) return 'good';
   if (
-    ['created', 'context_stored', 'report_drafted', 'package_confirmed', 'dispatched', 'pending', 'running'].includes(status)
+    [
+      'created',
+      'context_stored',
+      'report_drafted',
+      'package_confirmed',
+      'dispatched',
+      'pending',
+      'running',
+    ].includes(status)
   ) {
     return 'info';
   }
@@ -159,7 +167,7 @@ export function parseDashboardRunFilter(value?: string | string[] | null): Dashb
 export function filterDashboardRuns<T extends DashboardFilterSource>(
   runs: T[],
   filter: DashboardRunFilter,
-  owner?: string | null
+  owner?: string | null,
 ): T[] {
   const ownerValue = owner?.trim();
   return runs.filter((run) => {
@@ -196,7 +204,10 @@ export function dashboardOwners(runs: DashboardFilterSource[]): string[] {
  * @returns Stage visual state.
  * @sideEffects None.
  */
-export function stageState(currentStatus: string, stageStatus: string): 'done' | 'active' | 'pending' | 'failed' {
+export function stageState(
+  currentStatus: string,
+  stageStatus: string,
+): 'done' | 'active' | 'pending' | 'failed' {
   if (currentStatus.includes('failed')) return 'failed';
   const currentIndex = PIPELINE_STAGES.findIndex((stage) => stage.status === currentStatus);
   const stageIndex = PIPELINE_STAGES.findIndex((stage) => stage.status === stageStatus);
