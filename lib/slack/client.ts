@@ -9,7 +9,7 @@ function token(): string {
   return t;
 }
 
-async function call<T = any>(method: string, body: Record<string, unknown>): Promise<T> {
+async function call<T = Record<string, unknown>>(method: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${SLACK_API}/${method}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json; charset=utf-8' },
