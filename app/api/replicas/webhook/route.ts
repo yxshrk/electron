@@ -8,12 +8,17 @@
 // The raw payload is logged so we can tighten parsing from the first real delivery (`vercel logs`).
 import { persistEvidence } from '@/lib/insforge/evidence';
 import type { EvidencePayload } from '@/lib/insforge/types';
+import { isAuthorizedWebhook } from '@/lib/webhook-auth';
 
 export const runtime = 'nodejs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 export async function POST(req: Request): Promise<Response> {
+  if (!isAuthorizedWebhook(req)) {
+    return Response.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
   const raw = await req.text();
   const event = req.headers.get('x-replicas-event') ?? '';
   console.log('[replicas-webhook]', event, raw.slice(0, 2000)); // refine parsing from this if needed

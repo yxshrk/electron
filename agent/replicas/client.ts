@@ -1,5 +1,6 @@
 import { buildReplicasTaskName, buildReplicasTaskTitle } from './prompt';
 import type { DispatchInput, ReplicasTask } from './types';
+import { withWebhookToken } from '../../lib/webhook-auth';
 
 export interface ReplicasClientOptions {
   apiKey?: string;
@@ -48,7 +49,7 @@ export async function createReplicasTask(
       // Closes the loop: Replicas calls this when the agent finishes → we persist shipped + PR.
       // The runId is encoded in `name`, so the webhook can map back to the run.
       ...(process.env.NEXT_PUBLIC_APP_URL
-        ? { webhook_url: `${process.env.NEXT_PUBLIC_APP_URL}/api/replicas/webhook` }
+        ? { webhook_url: withWebhookToken(`${process.env.NEXT_PUBLIC_APP_URL}/api/replicas/webhook`) }
         : {})
     })
   });
