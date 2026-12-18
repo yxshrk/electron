@@ -127,7 +127,7 @@ export default async function Dashboard({
         {runs.length === 0 ? (
           <div className="empty-state">
             <strong>No runs yet</strong>
-            <p className="muted">Start from Slack or the recorder, then this page becomes the judge-facing data view.</p>
+            <p className="muted">Start from Slack or the recorder, then this page shows the evidence trail for every run.</p>
           </div>
         ) : filteredRuns.length === 0 ? (
           <div className="empty-state">

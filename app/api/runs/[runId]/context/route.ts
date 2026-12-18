@@ -1,6 +1,5 @@
-// POST /api/runs/{runId}/context -> store copied Slack context candidates (Laurence's bug mode).
-// Owned by Yash (the ingest contract); Laurence calls it. Kept light here - the debug path is the
-// focus of this branch, but the route exists so both entry points converge on the same flow.
+// POST /api/runs/{runId}/context -> store copied Slack context candidates (Slack bug mode).
+// Kept light: it exists so the Slack and recorder entry points converge on the same flow.
 import { NextRequest, NextResponse } from "next/server";
 import { dbInsert, getRun } from "@/lib/insforge/db";
 import { setStatus } from "@/lib/insforge/status";

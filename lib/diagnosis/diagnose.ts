@@ -1,5 +1,5 @@
 // Initial investigation: turn a confirmed report into a structured symptom + ranked hypotheses,
-// each with a reproductionPlan + expectedFailure that Luke's Replicas agents can act on (C4).
+// each with a reproductionPlan + expectedFailure that Replicas agents can act on (C4).
 // Role lens per docs/TECHNICAL_DOCUMENT.md section 5. Deterministic fixtures keep the demo stable.
 import type { Hypothesis, Role } from "@/lib/insforge/types";
 

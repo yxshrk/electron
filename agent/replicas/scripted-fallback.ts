@@ -225,7 +225,7 @@ function applyKnownExportFixToSource(source: string): string {
  *
  * @param input Confirmed dispatch input from diagnosis.
  * @param status Evidence status to return.
- * @returns Evidence payload for Yash's persistence layer.
+ * @returns Evidence payload for the persistence layer.
  * @sideEffects None.
  */
 function buildScriptedEvidence(input: DispatchInput, status: EvidencePayload['status']): EvidencePayload {

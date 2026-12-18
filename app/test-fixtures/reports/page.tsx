@@ -3,7 +3,7 @@
 // TEST FIXTURE — NOT THE PRODUCT.
 // A throwaway buggy app used only to exercise the Reflex debug recorder (same-origin so its
 // console/network can be instrumented). "Export report" on a large dataset hits the unbounded
-// /api/test-fixtures/export endpoint and hangs/504s. Luke/Laurence: ignore for product purposes.
+// /api/test-fixtures/export endpoint and hangs/504s.
 import { useState } from "react";
 
 export default function TestFixtureReports() {

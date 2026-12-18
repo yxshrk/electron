@@ -1,5 +1,5 @@
-// Wire contracts that cross the person boundary, mirrored from docs/developer_plans/shared-contracts.md
-// (branch docs/slack-bug-mode-mvp). Replace with imports from lib/insforge when Yash ships it.
+// Wire contracts between the Slack surface and the run API, mirrored from docs/developer_plans/shared-contracts.md
+// Candidates to replace with imports from lib/insforge/types.
 
 export type Role = 'sales_csm' | 'ceo' | 'product' | 'engineer';
 export const ROLES: Role[] = ['sales_csm', 'ceo', 'product', 'engineer'];
@@ -15,7 +15,7 @@ export type RunStatus =
 export const DEFAULT_REPO = 'https://github.com/yxshrk/electron';
 export const DEFAULT_CONTEXT_WINDOW = { messageLimit: 100, attachments: 3, maxPromptChars: 6000 };
 
-/** C1 — Laurence → Yash. POST /api/runs. */
+/** C1 — Slack → run API. POST /api/runs. */
 export interface RunCreateInput {
   source: 'slack' | 'web' | 'manual';
   mode: RunMode;
@@ -37,7 +37,7 @@ export interface RunCreateResponse {
 export type MediaKind =
   | 'screenshot' | 'video' | 'screen_recording' | 'audio_recording' | 'transcript' | 'log' | 'other';
 
-// POST /api/runs/{runId}/context — matches Yash's route (PR #8): { messages: SlackMessage[] }.
+// POST /api/runs/{runId}/context — matches the route: { messages: SlackMessage[] }.
 // NOTE: his handler reads `ts`/`userId` (not slackMessageTs/slackUserId — the §8 doc is wrong).
 export interface SlackContextCandidate {
   ts: string;
@@ -55,7 +55,7 @@ export interface SlackAttachment {
   filename: string;
 }
 
-/** POST /api/runs/{runId}/media — one file per call; storageUrl REQUIRED (PR #8). */
+/** POST /api/runs/{runId}/media — one file per call; storageUrl REQUIRED. */
 export interface MediaArtifactInput {
   kind: MediaKind;
   storageUrl: string;
@@ -83,7 +83,7 @@ export interface ConfirmInput {
   confirmedBy?: string;
 }
 
-/** C2 — Yash → Laurence. The confirmable report. */
+/** C2 — run API → Slack. The confirmable report. */
 export interface ReportDraft {
   runId: string;
   bugBriefId: string;
@@ -110,7 +110,7 @@ export interface IntakePackage {
   status: 'confirmed';
 }
 
-/** C6 — Yash → Laurence. Status stream item (GET /api/runs/{runId}/events). */
+/** C6 — run API → Slack. Status stream item (GET /api/runs/{runId}/events). */
 export interface RunEvent {
   runId: string;
   eventType: string;

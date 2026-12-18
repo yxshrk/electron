@@ -1,7 +1,7 @@
 // POST /api/slack/reflex-record — user is actively reproducing (shared-contracts §3).
-// Slack can't capture screen/mic → return an Open Recorder link to Yash's browser recorder
+// Slack can't capture screen/mic → return an Open Recorder link to the browser recorder
 // (/debug/{runId}). The recorder owns capture → draft; Slack confirm starts diagnose + dispatch.
-// job here is just to mirror the run status into the thread (Yash PR #8 wiring note).
+// This route's job is just to mirror the run status into the thread.
 
 import { isSignedSlackRequest } from '@/lib/slack/verify';
 import { recorderBlocks, blocksForEvent } from '@/lib/slack/blocks';
@@ -57,7 +57,7 @@ async function run(channelId: string, userId?: string): Promise<void> {
 
   const { runId, recordingUrl } = await createRun(input);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? '';
-  // Use the recordingUrl Yash returns; falls back to our origin (⚠️ localhost until deployed).
+  // Use the recordingUrl the run API returns; fall back to this app's origin.
   const recorderUrl = recordingUrl ?? `${appUrl}/debug/${runId}`;
 
   const root = await postMessage({ channel: channelId, text: 'Open the Reflex recorder', blocks: recorderBlocks(runId, recorderUrl) });

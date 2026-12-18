@@ -1,5 +1,5 @@
 // POST /api/runs/{runId}/media -> register a media artifact by reference (Slack file metadata).
-// Laurence uploads the file to Storage (runs/{runId}/slack/...) and posts the metadata here.
+// The Slack intake uploads the file to Storage (runs/{runId}/slack/...) and posts the metadata here.
 import { NextRequest, NextResponse } from "next/server";
 import { dbInsert, getRun } from "@/lib/insforge/db";
 import { shortKey } from "@/lib/ids";

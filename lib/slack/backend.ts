@@ -1,4 +1,4 @@
-// Client for Yash's run APIs (InsForge-backed). Behind a mock toggle so the Slack surface is
+// Client for the run APIs (InsForge-backed). Behind a mock toggle so the Slack surface is
 // buildable/testable before /api/runs exists. REFLEX_BACKEND=mock (default in dev) -> in-memory.
 
 import type {
@@ -67,7 +67,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 /**
- * Reads JSON from one of Yash's run APIs.
+ * Reads JSON from one of the run APIs.
  *
  * @param path API path relative to `baseUrl`.
  * @returns Parsed JSON response typed by the caller.
@@ -99,7 +99,7 @@ export function persistSlackThread(runId: string, channel: string, threadTs: str
   return post(`/api/runs/${runId}/slack-thread`, { channel, threadTs });
 }
 
-/** Store copied Slack context candidates. Yash's /context takes { messages } only (PR #8). */
+/** Store copied Slack context candidates. /context takes { messages } only. */
 export function postContext(runId: string, messages: SlackContextCandidate[]): Promise<{ ok: true }> {
   return useMock ? mock.postContext(runId, messages) : post(`/api/runs/${runId}/context`, { messages });
 }
@@ -109,7 +109,7 @@ export function postMedia(runId: string, media: MediaArtifactInput): Promise<{ m
   return useMock ? mock.postMedia(runId, media) : post(`/api/runs/${runId}/media`, media);
 }
 
-/** Ask Yash to draft the confirmable report (section 8: config body). */
+/** Ask the run API to draft the confirmable report (section 8: config body). */
 export function draftBugBrief(runId: string, config: DraftConfig = DEFAULT_DRAFT_CONFIG): Promise<ReportDraft> {
   return useMock ? mock.draftBugBrief(runId) : post(`/api/runs/${runId}/draft-bug-brief`, config);
 }
@@ -177,14 +177,14 @@ export async function getDiagnosis(runId: string): Promise<DiagnosisSummary> {
 }
 
 /**
- * Gate 2: after the user approves the diagnosis in Slack, fire Yash's dispatch orchestrator
- * (`POST /api/runs/{runId}/dispatch`), which hands the top hypothesis to Luke's Replicas /
+ * Gate 2: after the user approves the diagnosis in Slack, fire the dispatch orchestrator
+ * (`POST /api/runs/{runId}/dispatch`), which hands the top hypothesis to the Replicas /
  * scripted-fallback path and opens the PR. Defaults to creating a real PR.
  *
  * @param runId Reflex run ID.
  * @param opts Optional hypothesis selection, provider, and createPr flag.
  * @returns Acknowledgement consumed by the Slack interaction handler.
- * @sideEffects Triggers reproduce → fix → PR through Yash's + Luke's routes.
+ * @sideEffects Triggers reproduce → fix → PR through the dispatch routes.
  */
 export function dispatch(
   runId: string,
@@ -259,7 +259,7 @@ async function pollRunEvents(
 }
 
 /**
- * Normalizes Yash's snake_case event row into Laurence's Slack event contract.
+ * Normalizes the snake_case event row into the Slack event contract.
  *
  * @param runId Reflex run ID.
  * @param row Event row from the run detail API.

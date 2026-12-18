@@ -86,7 +86,7 @@ export async function POST(req: Request): Promise<Response> {
  * @param runId Reflex run ID.
  * @param input Optional edited fields and confirmation metadata.
  * @returns Nothing.
- * @sideEffects Calls Yash's confirm and diagnose APIs in the background.
+ * @sideEffects Calls the confirm and diagnose run APIs in the background.
  */
 function confirmInBackground(runId: string, input: ConfirmInput = {}): void {
   background(confirmBugBrief(runId, input));
@@ -97,7 +97,7 @@ function confirmInBackground(runId: string, input: ConfirmInput = {}): void {
  *
  * @param runId Reflex run ID.
  * @returns Nothing.
- * @sideEffects Calls Yash's /dispatch orchestrator (→ Replicas / scripted fallback → PR).
+ * @sideEffects Calls the /dispatch orchestrator (→ Replicas / scripted fallback → PR).
  */
 function dispatchInBackground(runId: string): void {
   background(dispatch(runId, { createPr: true }));

@@ -1,4 +1,4 @@
-// Persist Replicas/scripted evidence (Luke deferred this to Yash's InsForge layer).
+// Persist Replicas/scripted evidence into the InsForge layer.
 // Writes an agent_runs row, a pull_requests row when a PR exists, and advances the run status
 // to reproduced / fixed / shipped (or a failure state) so the PR + final status reach Slack + the
 // dashboard. Called from /dispatch (inline scripted evidence) and /replicas/callback (live path).

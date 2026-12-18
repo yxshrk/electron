@@ -1,6 +1,6 @@
 // Shared TypeScript contracts for the Reflex pipeline.
 // Source of truth: docs/developer_plans/shared-contracts.md section 4 (contract chain) and the
-// reflex_runs migration. Laurence and Luke import from here - keep these stable.
+// reflex_runs migration. The Slack and agent layers import from here - keep these stable.
 
 export type RunStatus =
   | "created"
@@ -40,7 +40,7 @@ export type MediaSource =
   | "replicas"
   | "manual";
 
-// ---- C1: run creation (Laurence -> Yash) ----
+// ---- C1: run creation (Slack -> run API) ----
 export interface RunCreateInput {
   source: RunSource;
   mode: RunMode;
@@ -63,7 +63,7 @@ export interface RunCreateResult {
   recordingUrl?: string;
 }
 
-// ---- C2: report draft (Yash -> Laurence / recorder) ----
+// ---- C2: report draft (run API -> Slack / recorder) ----
 export type AffectedSurface = "frontend" | "backend" | "mobile" | "infra" | "unknown";
 
 export interface EvidenceSummaryItem {
@@ -98,7 +98,7 @@ export interface IntakePackage {
   status: "confirmed";
 }
 
-// ---- C4: dispatch handoff (Yash -> Luke) ----
+// ---- C4: dispatch handoff (run API -> agent dispatcher) ----
 export interface Hypothesis {
   id: string;
   title: string;
@@ -115,7 +115,7 @@ export interface DispatchInput {
   hypothesis: Hypothesis;
 }
 
-// ---- C5: evidence (Luke -> Yash) ----
+// ---- C5: evidence (agent -> run API) ----
 export interface EvidencePayload {
   runId: string;
   hypothesisId: string;
@@ -128,7 +128,7 @@ export interface EvidencePayload {
   provider: "replicas" | "scripted";
 }
 
-// ---- C6: run event (Yash writes; Slack + dashboard read) ----
+// ---- C6: run event (run API writes; Slack + dashboard read) ----
 export interface RunEventInput {
   eventType: string;
   status?: RunStatus;

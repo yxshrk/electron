@@ -1,6 +1,6 @@
 // POST /api/runs/{runId}/dispatch
-// After the user confirms the report, trigger Luke's Replicas/scripted dispatch.
-// Builds a DispatchInput from the stored top (or chosen) hypothesis and forwards it to Luke's
+// After the user confirms the report, trigger the Replicas/scripted dispatch.
+// Builds a DispatchInput from the stored top (or chosen) hypothesis and forwards it to the
 // Replicas/scripted dispatcher. This is the single handoff used by Slack and manual retry paths.
 import { NextRequest, NextResponse } from "next/server";
 import { dispatchConfirmedHypothesis } from "@/agent/replicas/dispatch";
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest, { params }: { params: { runId: stri
   const hyp = body.hypothesisId ? hyps.find((h) => h.id === body.hypothesisId) : hyps[0];
   if (!hyp) return NextResponse.json({ error: "no hypothesis to dispatch" }, { status: 400 });
 
-  // Build the contract Luke's /dispatch-replicas expects (matches agent/replicas/types.ts).
+  // Build the contract /dispatch-replicas expects (matches agent/replicas/types.ts).
   const input: DispatchInput = {
     runId,
     intakePackageId: diag.intake_package_id,

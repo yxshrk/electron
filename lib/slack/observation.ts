@@ -26,10 +26,10 @@ export interface SlackObservation {
 }
 
 /**
- * Converts Slack command text and copied channel messages into Yash's observation contract.
+ * Converts Slack command text and copied channel messages into the observation contract.
  *
  * @param run Reflex run row fields needed for command text.
- * @param messages Slack context messages copied by Laurence's intake route.
+ * @param messages Slack context messages copied by the Slack intake route.
  * @returns Observation payload consumed by the draft and diagnosis routes.
  * @sideEffects None.
  */
@@ -59,7 +59,7 @@ export function buildSlackObservation(
  * Builds a plain transcript from slash command text and Slack messages.
  *
  * @param run Reflex run row fields needed for command text.
- * @param messages Slack context messages copied by Laurence's intake route.
+ * @param messages Slack context messages copied by the Slack intake route.
  * @returns Multi-line transcript for observation storage.
  * @sideEffects None.
  */
@@ -78,7 +78,7 @@ function buildTranscript(run: SlackObservationRun, messages: SlackObservationMes
  * Chooses a stable symptom seed from Slack text, normalizing the export-hang demo phrase.
  *
  * @param run Reflex run row fields needed for command text.
- * @param messages Slack context messages copied by Laurence's intake route.
+ * @param messages Slack context messages copied by the Slack intake route.
  * @returns Symptom seed used by report drafting and diagnosis.
  * @sideEffects None.
  */
@@ -99,7 +99,7 @@ function buildSymptomSeed(run: SlackObservationRun, messages: SlackObservationMe
  * Creates short evidence bullets from the command and the first few Slack messages.
  *
  * @param run Reflex run row fields needed for command text.
- * @param messages Slack context messages copied by Laurence's intake route.
+ * @param messages Slack context messages copied by the Slack intake route.
  * @returns Evidence summary items stored on the observation.
  * @sideEffects None.
  */

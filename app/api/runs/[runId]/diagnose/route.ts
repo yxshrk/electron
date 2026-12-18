@@ -1,6 +1,6 @@
 // POST /api/runs/{runId}/diagnose
 // Consumes the confirmed intake package, writes diagnoses + hypotheses, and returns the
-// DispatchInput payloads Luke's dispatch-replicas route consumes (C4).
+// DispatchInput payloads the dispatch-replicas route consumes (C4).
 import { NextRequest, NextResponse } from "next/server";
 import { dbInsert, dbSelect, getRun } from "@/lib/insforge/db";
 import { setStatus } from "@/lib/insforge/status";
@@ -79,7 +79,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
 
   const hypotheses: Hypothesis[] = [];
   for (const h of result.hypotheses) {
-    // Append grounded candidate files to the agent's reproduction plan (feeds Luke's brief).
+    // Append grounded candidate files to the agent's reproduction plan (feeds the agent brief).
     const reproductionPlan = h.reproductionPlan + hint;
     const row = await dbInsert<{ id: string }>("hypotheses", {
       diagnosis_id: diag.id,
@@ -97,7 +97,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     });
   }
 
-  // Enrich the event so Laurence can render the Gate-2 confirmation card straight from the
+  // Enrich the event so Slack can render the Gate-2 confirmation card straight from the
   // run_events feed (no second fetch). DB hypothesis ids + confidence + grounded files.
   const hypothesesForSlack = hypotheses.map((h, i) => ({
     id: h.id,
@@ -120,7 +120,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     },
   });
 
-  // Build dispatch handoffs for Luke (he owns the actual dispatch-replicas route).
+  // Build dispatch handoffs for the dispatch-replicas route.
   const dispatch: DispatchInput[] = hypotheses.map((h) => ({
     runId,
     intakePackageId: pkg.id,

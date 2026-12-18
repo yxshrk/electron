@@ -1,4 +1,4 @@
-// Scripted in-memory backend so the Slack surface works end-to-end before Yash's /api/runs exists.
+// Scripted in-memory backend so the Slack surface works end-to-end without a live /api/runs backend.
 // Replays a realistic RunEvent sequence on a timer (shared-contracts §2 state machine).
 
 import type {
