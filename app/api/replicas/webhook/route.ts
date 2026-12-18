@@ -8,16 +8,21 @@
 // The raw payload is logged so we can tighten parsing from the first real delivery (`vercel logs`).
 import { persistEvidence } from '@/lib/insforge/evidence';
 import type { EvidencePayload } from '@/lib/insforge/types';
-import { isAuthorizedWebhookForRun } from '@/lib/webhook-auth';
+import { hasWebhookToken, isAuthorizedWebhookForRun } from '@/lib/webhook-auth';
 
 export const runtime = 'nodejs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
 export async function POST(req: Request): Promise<Response> {
+  // Cheap pre-check before reading the body: with a secret configured, every legitimate call
+  // carries the run token Reflex registered.
+  if (!hasWebhookToken(req)) {
+    return Response.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
   const raw = await req.text();
   const event = req.headers.get('x-replicas-event') ?? '';
-  console.log('[replicas-webhook]', event, raw.slice(0, 2000)); // refine parsing from this if needed
 
   const runId = raw.match(new RegExp(`replicas[_-](${UUID})`, 'i'))?.[1];
   const prUrl = raw.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/i)?.[0];
@@ -32,6 +37,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!isAuthorizedWebhookForRun(req, runId)) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });
   }
+  console.log('[replicas-webhook]', event, raw.slice(0, 2000)); // refine parsing from this if needed
 
   try {
     const base = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';

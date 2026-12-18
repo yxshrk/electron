@@ -44,6 +44,16 @@ export function withWebhookToken(url: string, runId: string): string {
 }
 
 /**
+ * Pre-check for the webhook route, run before the body is read.
+ *
+ * @param req The inbound webhook request.
+ * @returns True when no secret is configured, or when the request carries some token.
+ */
+export function hasWebhookToken(req: Request): boolean {
+  return !configuredSecret() || Boolean(new URL(req.url).searchParams.get(QUERY_PARAM));
+}
+
+/**
  * Checks that a webhook request carries the token issued for `runId`.
  *
  * @param req The inbound webhook request.
