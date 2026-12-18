@@ -1,4 +1,4 @@
-// Wire contracts that cross the person boundary, mirrored from developer_plans/shared-contracts.md
+// Wire contracts that cross the person boundary, mirrored from docs/developer_plans/shared-contracts.md
 // (branch docs/slack-bug-mode-mvp). Replace with imports from lib/insforge when Yash ships it.
 
 export type Role = 'sales_csm' | 'ceo' | 'product' | 'engineer';

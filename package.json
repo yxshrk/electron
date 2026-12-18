@@ -1,7 +1,12 @@
 {
-  "name": "reflex-demo",
+  "name": "reflex",
+  "version": "0.1.0",
+  "description": "Turn a screen-share and a vague complaint into a reproduced bug and a fix PR.",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,7 +18,8 @@
     "test:export-large:fixed": "tsx scripts/verify-export-fix.ts",
     "reflex:prompt": "tsx agent/run.ts prompt agent/examples/dispatch-input.json",
     "reflex:scripted-fallback": "tsx agent/run.ts scripted-fallback agent/examples/dispatch-input.json",
-    "reflex:scripted-fallback:create": "tsx agent/run.ts scripted-fallback agent/examples/dispatch-input.json --create-pr"
+    "reflex:scripted-fallback:create": "tsx agent/run.ts scripted-fallback agent/examples/dispatch-input.json --create-pr",
+    "check": "npm run typecheck && npm test"
   },
   "dependencies": {
     "@vercel/functions": "^3.6.2",

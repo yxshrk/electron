@@ -1,6 +1,6 @@
 // Gather nearby Slack context for /reflex-report: the latest N channel messages as raw
 // candidates + the latest few attachments. No LLM "+10 more" loop for the MVP (shared-contracts §3).
-// Output shapes match TECHNICAL_DOCUMENT.md §8 POST /api/runs/{runId}/context.
+// Output shapes match docs/TECHNICAL_DOCUMENT.md §8 POST /api/runs/{runId}/context.
 
 import { conversationsHistory } from './client';
 import type { SlackMessage } from './client';

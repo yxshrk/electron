@@ -1,4 +1,4 @@
-// Draft a confirmable bug report from segmented evidence (TECHNICAL_DOCUMENT.md draft-bug-brief).
+// Draft a confirmable bug report from segmented evidence (docs/TECHNICAL_DOCUMENT.md draft-bug-brief).
 // The point is a fast confirmation gate before spending diagnosis/agent tokens - placeholders are fine.
 import type { AffectedSurface, EvidenceSummaryItem, Role } from "@/lib/insforge/types";
 import type { SegmentResult } from "./segment";
