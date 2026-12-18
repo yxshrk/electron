@@ -254,10 +254,9 @@ video { width: 100%; border-radius: 8px; border: 1px solid var(--border); backgr
 
 .stage-rail {
   display: grid;
-  grid-template-columns: repeat(9, minmax(120px, 1fr));
+  /* Fits all nine stages on desktop and wraps instead of scrolling sideways on narrow screens. */
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 2px;
 }
 .stage {
   border: 1px solid var(--border);
