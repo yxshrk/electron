@@ -1,12 +1,12 @@
 // POST /api/slack/interactions - Confirm / Edit Report / Add Attachment + modal submit.
 // Slack sends application/x-www-form-urlencoded with a `payload` JSON field; ack within 3s.
 
-import { verifySlackRequest } from '../../../../lib/slack/verify';
-import { openModal, postMessage, updateMessage } from '../../../../lib/slack/client';
-import { dispatchStartedBlocks, editModal } from '../../../../lib/slack/blocks';
-import { confirmBugBrief, dispatch, getDraft } from '../../../../lib/slack/backend';
-import { background } from '../../../../lib/slack/after';
-import type { ConfirmInput } from '../../../../lib/slack/contracts';
+import { isSignedSlackRequest } from '@/lib/slack/verify';
+import { openModal, postMessage, updateMessage } from '@/lib/slack/client';
+import { dispatchStartedBlocks, editModal } from '@/lib/slack/blocks';
+import { confirmBugBrief, dispatch, getDraft } from '@/lib/slack/backend';
+import { background } from '@/lib/slack/after';
+import type { ConfirmInput } from '@/lib/slack/contracts';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300; // confirm cascades diagnose server-side; keep alive on Vercel
@@ -20,12 +20,7 @@ export const maxDuration = 300; // confirm cascades diagnose server-side; keep a
  */
 export async function POST(req: Request): Promise<Response> {
   const rawBody = await req.text();
-  if (!verifySlackRequest({
-    signingSecret: process.env.SLACK_SIGNING_SECRET ?? '',
-    signature: req.headers.get('x-slack-signature'),
-    timestamp: req.headers.get('x-slack-request-timestamp'),
-    rawBody,
-  })) {
+  if (!isSignedSlackRequest(req, rawBody)) {
     return new Response('invalid signature', { status: 401 });
   }
 

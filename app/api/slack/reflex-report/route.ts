@@ -1,13 +1,13 @@
 // POST /api/slack/reflex-report — bug already exists in Slack context (shared-contracts §3).
 // No typing required: defaults role=sales_csm, repo=DEFAULT_REPO, gather latest 100 msgs + 3 files.
 
-import { verifySlackRequest } from '../../../../lib/slack/verify';
-import { ackBlocks, reportBlocks, blocksForEvent } from '../../../../lib/slack/blocks';
-import { postMessage, updateMessage } from '../../../../lib/slack/client';
-import { gatherContext } from '../../../../lib/slack/context';
-import { createRun, postContext, draftBugBrief, mirrorEventsUntilTerminal, persistSlackThread } from '../../../../lib/slack/backend';
-import { DEFAULT_REPO, DEFAULT_CONTEXT_WINDOW, type RunCreateInput } from '../../../../lib/slack/contracts';
-import { background } from '../../../../lib/slack/after';
+import { isSignedSlackRequest } from '@/lib/slack/verify';
+import { ackBlocks, reportBlocks, blocksForEvent } from '@/lib/slack/blocks';
+import { postMessage, updateMessage } from '@/lib/slack/client';
+import { gatherContext } from '@/lib/slack/context';
+import { createRun, postContext, draftBugBrief, mirrorEventsUntilTerminal, persistSlackThread } from '@/lib/slack/backend';
+import { DEFAULT_REPO, DEFAULT_CONTEXT_WINDOW, type RunCreateInput } from '@/lib/slack/contracts';
+import { background } from '@/lib/slack/after';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300; // keep the status poll alive on Vercel (Fluid Compute)
@@ -21,12 +21,7 @@ export const maxDuration = 300; // keep the status poll alive on Vercel (Fluid C
  */
 export async function POST(req: Request): Promise<Response> {
   const rawBody = await req.text();
-  if (!verifySlackRequest({
-    signingSecret: process.env.SLACK_SIGNING_SECRET ?? '',
-    signature: req.headers.get('x-slack-signature'),
-    timestamp: req.headers.get('x-slack-request-timestamp'),
-    rawBody,
-  })) {
+  if (!isSignedSlackRequest(req, rawBody)) {
     return new Response('invalid signature', { status: 401 });
   }
 

@@ -3,12 +3,12 @@
 // (/debug/{runId}). The recorder owns capture → draft; Slack confirm starts diagnose + dispatch.
 // job here is just to mirror the run status into the thread (Yash PR #8 wiring note).
 
-import { verifySlackRequest } from '../../../../lib/slack/verify';
-import { recorderBlocks, blocksForEvent } from '../../../../lib/slack/blocks';
-import { postMessage, updateMessage } from '../../../../lib/slack/client';
-import { createRun, mirrorEventsUntilTerminal, persistSlackThread } from '../../../../lib/slack/backend';
-import { DEFAULT_REPO, DEFAULT_CONTEXT_WINDOW, type RunCreateInput } from '../../../../lib/slack/contracts';
-import { background } from '../../../../lib/slack/after';
+import { isSignedSlackRequest } from '@/lib/slack/verify';
+import { recorderBlocks, blocksForEvent } from '@/lib/slack/blocks';
+import { postMessage, updateMessage } from '@/lib/slack/client';
+import { createRun, mirrorEventsUntilTerminal, persistSlackThread } from '@/lib/slack/backend';
+import { DEFAULT_REPO, DEFAULT_CONTEXT_WINDOW, type RunCreateInput } from '@/lib/slack/contracts';
+import { background } from '@/lib/slack/after';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300; // keep the status poll alive on Vercel (Fluid Compute)
@@ -22,12 +22,7 @@ export const maxDuration = 300; // keep the status poll alive on Vercel (Fluid C
  */
 export async function POST(req: Request): Promise<Response> {
   const rawBody = await req.text();
-  if (!verifySlackRequest({
-    signingSecret: process.env.SLACK_SIGNING_SECRET ?? '',
-    signature: req.headers.get('x-slack-signature'),
-    timestamp: req.headers.get('x-slack-request-timestamp'),
-    rawBody,
-  })) {
+  if (!isSignedSlackRequest(req, rawBody)) {
     return new Response('invalid signature', { status: 401 });
   }
 

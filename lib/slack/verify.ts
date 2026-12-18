@@ -25,7 +25,8 @@ export function verifySlackRequest({
   rawBody,
   nowSeconds = Math.floor(Date.now() / 1000),
 }: VerifyInput): boolean {
-  if (!signature || !timestamp) return false;
+  // An empty secret would let anyone mint a valid HMAC, so fail closed.
+  if (!signingSecret || !signature || !timestamp) return false;
 
   const ts = Number(timestamp);
   if (!Number.isFinite(ts)) return false;
@@ -39,4 +40,25 @@ export function verifySlackRequest({
   const b = Buffer.from(signature);
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
+}
+
+/**
+ * Verifies an incoming route request against `SLACK_SIGNING_SECRET`.
+ *
+ * @param req The incoming request (only its Slack signature headers are read).
+ * @param rawBody The raw body, already read from `req`.
+ * @returns True iff the request is signed by Slack; false when the secret is not configured.
+ */
+export function isSignedSlackRequest(req: Request, rawBody: string): boolean {
+  const signingSecret = process.env.SLACK_SIGNING_SECRET;
+  if (!signingSecret) {
+    console.error('SLACK_SIGNING_SECRET is not set; rejecting Slack request');
+    return false;
+  }
+  return verifySlackRequest({
+    signingSecret,
+    signature: req.headers.get('x-slack-signature'),
+    timestamp: req.headers.get('x-slack-request-timestamp'),
+    rawBody,
+  });
 }
