@@ -1,6 +1,6 @@
 // Thin typed wrapper over the InsForge PostgREST-style Database REST API.
 // Docs: `npx @insforge/cli docs db rest-api`. Server-only (uses the admin key).
-import { insforgeConfig } from "./env";
+import { insforgeConfig } from './env';
 
 /**
  * Builds authenticated InsForge request headers.
@@ -13,7 +13,7 @@ function headers(extra?: Record<string, string>): Record<string, string> {
   const { serviceKey } = insforgeConfig();
   return {
     Authorization: `Bearer ${serviceKey}`,
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
     ...extra,
   };
 }
@@ -28,7 +28,7 @@ function headers(extra?: Record<string, string>): Record<string, string> {
  */
 function recordsUrl(table: string, query?: string): string {
   const { projectUrl } = insforgeConfig();
-  const qs = query ? `?${query}` : "";
+  const qs = query ? `?${query}` : '';
   return `${projectUrl}/api/database/records/${table}${qs}`;
 }
 
@@ -42,7 +42,7 @@ function recordsUrl(table: string, query?: string): string {
  */
 async function ensureOk(res: Response, op: string): Promise<void> {
   if (!res.ok) {
-    const body = await res.text().catch(() => "");
+    const body = await res.text().catch(() => '');
     throw new Error(`InsForge ${op} failed (${res.status}): ${body.slice(0, 500)}`);
   }
 }
@@ -56,7 +56,7 @@ async function ensureOk(res: Response, op: string): Promise<void> {
  * @sideEffects Performs an InsForge REST read.
  */
 export async function dbSelect<T>(table: string, query?: string): Promise<T[]> {
-  const res = await fetch(recordsUrl(table, query), { headers: headers(), cache: "no-store" });
+  const res = await fetch(recordsUrl(table, query), { headers: headers(), cache: 'no-store' });
   await ensureOk(res, `select ${table}`);
   return (await res.json()) as T[];
 }
@@ -71,8 +71,8 @@ export async function dbSelect<T>(table: string, query?: string): Promise<T[]> {
  */
 export async function dbInsert<T>(table: string, row: Record<string, unknown>): Promise<T> {
   const res = await fetch(recordsUrl(table), {
-    method: "POST",
-    headers: headers({ Prefer: "return=representation" }),
+    method: 'POST',
+    headers: headers({ Prefer: 'return=representation' }),
     body: JSON.stringify([row]),
   });
   await ensureOk(res, `insert ${table}`);
@@ -92,11 +92,11 @@ export async function dbInsert<T>(table: string, row: Record<string, unknown>): 
 export async function dbUpdate<T>(
   table: string,
   query: string,
-  patch: Record<string, unknown>
+  patch: Record<string, unknown>,
 ): Promise<T[]> {
   const res = await fetch(recordsUrl(table, query), {
-    method: "PATCH",
-    headers: headers({ Prefer: "return=representation" }),
+    method: 'PATCH',
+    headers: headers({ Prefer: 'return=representation' }),
     body: JSON.stringify(patch),
   });
   await ensureOk(res, `update ${table}`);
@@ -112,7 +112,7 @@ export async function dbUpdate<T>(
  * @sideEffects Performs an InsForge REST delete.
  */
 export async function dbDelete(table: string, query: string): Promise<void> {
-  const res = await fetch(recordsUrl(table, query), { method: "DELETE", headers: headers() });
+  const res = await fetch(recordsUrl(table, query), { method: 'DELETE', headers: headers() });
   await ensureOk(res, `delete ${table}`);
 }
 
@@ -127,7 +127,7 @@ export async function dbDelete(table: string, query: string): Promise<void> {
 export async function dbRpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { projectUrl } = insforgeConfig();
   const res = await fetch(`${projectUrl}/api/database/rpc/${fn}`, {
-    method: "POST",
+    method: 'POST',
     headers: headers(),
     body: JSON.stringify(args),
   });
@@ -146,7 +146,7 @@ export async function dbRpc<T>(fn: string, args: Record<string, unknown>): Promi
 export async function dbInsertMany(table: string, rows: Record<string, unknown>[]): Promise<void> {
   if (rows.length === 0) return;
   const res = await fetch(recordsUrl(table), {
-    method: "POST",
+    method: 'POST',
     headers: headers(),
     body: JSON.stringify(rows),
   });
@@ -161,6 +161,6 @@ export async function dbInsertMany(table: string, rows: Record<string, unknown>[
  * @sideEffects Performs an InsForge REST read.
  */
 export async function getRun<T>(runId: string): Promise<T | null> {
-  const rows = await dbSelect<T>("reflex_runs", `id=eq.${runId}&limit=1`);
+  const rows = await dbSelect<T>('reflex_runs', `id=eq.${runId}&limit=1`);
   return rows[0] ?? null;
 }

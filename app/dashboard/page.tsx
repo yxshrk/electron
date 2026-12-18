@@ -10,7 +10,7 @@ import {
   parseDashboardRunFilter,
   statusLabel,
   statusTone,
-  type DashboardRunFilter
+  type DashboardRunFilter,
 } from '@/lib/dashboard/view';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +24,7 @@ export const runtime = 'nodejs';
  * @sideEffects Reads from InsForge when backend credentials are configured.
  */
 export default async function Dashboard({
-  searchParams
+  searchParams,
 }: {
   searchParams?: { view?: string; owner?: string };
 }) {
@@ -56,7 +56,9 @@ export default async function Dashboard({
         <div className="metric-card">
           <span className="metric-label">Runs</span>
           <strong>{filteredRuns.length}</strong>
-          <span className="metric-note">{filteredRuns.length === runs.length ? 'latest 100' : `filtered from ${runs.length}`}</span>
+          <span className="metric-note">
+            {filteredRuns.length === runs.length ? 'latest 100' : `filtered from ${runs.length}`}
+          </span>
         </div>
         <div className="metric-card">
           <span className="metric-label">Diagnosed</span>
@@ -85,7 +87,10 @@ export default async function Dashboard({
         <div className="section-heading">
           <div>
             <h2>Diagnosis queue</h2>
-            <p className="muted">Filter the queue, then click a row to inspect the report, context, attachments, hypotheses, and proof.</p>
+            <p className="muted">
+              Filter the queue, then click a row to inspect the report, context, attachments, hypotheses, and
+              proof.
+            </p>
           </div>
         </div>
         <div className="filter-bar" aria-label="Dashboard filters">
@@ -127,7 +132,9 @@ export default async function Dashboard({
         {runs.length === 0 ? (
           <div className="empty-state">
             <strong>No runs yet</strong>
-            <p className="muted">Start from Slack or the recorder, then this page shows the evidence trail for every run.</p>
+            <p className="muted">
+              Start from Slack or the recorder, then this page shows the evidence trail for every run.
+            </p>
           </div>
         ) : filteredRuns.length === 0 ? (
           <div className="empty-state">
@@ -155,11 +162,19 @@ export default async function Dashboard({
                     <td>
                       <a className="row-link" href={`/dashboard/${run.id}`}>
                         <strong>{run.summary ?? 'Captured issue'}</strong>
-                        <span>{run.run_key} · {run.repo_url.replace('https://github.com/', '')}</span>
+                        <span>
+                          {run.run_key} · {run.repo_url.replace('https://github.com/', '')}
+                        </span>
                       </a>
                     </td>
-                    <td><span className="owner-pill">{actorLabel(run.started_by)}</span></td>
-                    <td><span className={`status-pill ${statusTone(run.status)}`}>{statusLabel(run.status)}</span></td>
+                    <td>
+                      <span className="owner-pill">{actorLabel(run.started_by)}</span>
+                    </td>
+                    <td>
+                      <span className={`status-pill ${statusTone(run.status)}`}>
+                        {statusLabel(run.status)}
+                      </span>
+                    </td>
                     <td>
                       <div className="badge-row">
                         <span className="pill">{run.source}</span>
@@ -169,7 +184,15 @@ export default async function Dashboard({
                     </td>
                     <td>{evidenceLabel(run)}</td>
                     <td>{run.hypothesis_count ?? 0}</td>
-                    <td>{run.pr_url ? <a className="link" href={run.pr_url}>open PR</a> : <span className="muted">pending</span>}</td>
+                    <td>
+                      {run.pr_url ? (
+                        <a className="link" href={run.pr_url}>
+                          open PR
+                        </a>
+                      ) : (
+                        <span className="muted">pending</span>
+                      )}
+                    </td>
                     <td className="muted">{formatDate(run.created_at)}</td>
                   </tr>
                 ))}

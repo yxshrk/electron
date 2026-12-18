@@ -20,7 +20,7 @@ export interface ReplicasClientOptions {
 export async function createReplicasTask(
   input: DispatchInput,
   prompt: string,
-  options: ReplicasClientOptions = {}
+  options: ReplicasClientOptions = {},
 ): Promise<ReplicasTask> {
   const apiKey = options.apiKey ?? process.env.REPLICAS_API_KEY;
   const environmentId = options.environmentId ?? process.env.REPLICAS_ENVIRONMENT_ID;
@@ -38,7 +38,7 @@ export async function createReplicasTask(
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
-      'X-Replicas-Api-Version': '2026-05-17'
+      'X-Replicas-Api-Version': '2026-05-17',
     },
     body: JSON.stringify({
       environment_id: environmentId,
@@ -50,8 +50,8 @@ export async function createReplicasTask(
       // The runId is encoded in `name`, so the webhook can map back to the run.
       ...(process.env.NEXT_PUBLIC_APP_URL
         ? { webhook_url: withWebhookToken(`${process.env.NEXT_PUBLIC_APP_URL}/api/replicas/webhook`) }
-        : {})
-    })
+        : {}),
+    }),
   });
 
   if (!response.ok) {
@@ -60,13 +60,19 @@ export async function createReplicasTask(
 
   // The API nests the object under `replica`.
   const json = (await response.json()) as { replica?: Record<string, unknown> } & Record<string, unknown>;
-  const payload = (json.replica ?? json) as { id?: unknown; name?: unknown; status?: unknown; logsUrl?: unknown; logs_url?: unknown };
+  const payload = (json.replica ?? json) as {
+    id?: unknown;
+    name?: unknown;
+    status?: unknown;
+    logsUrl?: unknown;
+    logs_url?: unknown;
+  };
 
   return {
     id: String(payload.id ?? buildReplicasTaskName(input)),
     name: String(payload.name ?? buildReplicasTaskName(input)),
     title: buildReplicasTaskTitle(input),
     status: String(payload.status ?? 'running'),
-    logsUrl: (payload.logsUrl ?? payload.logs_url) as string | undefined
+    logsUrl: (payload.logsUrl ?? payload.logs_url) as string | undefined,
   };
 }

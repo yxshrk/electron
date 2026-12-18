@@ -2,8 +2,13 @@
 // Replays a realistic RunEvent sequence on a timer (shared-contracts §2 state machine).
 
 import type {
-  ConfirmInput, MediaArtifactInput, ReportDraft, RunCreateInput, RunCreateResponse,
-  RunEvent, SlackContextCandidate,
+  ConfirmInput,
+  MediaArtifactInput,
+  ReportDraft,
+  RunCreateInput,
+  RunCreateResponse,
+  RunEvent,
+  SlackContextCandidate,
 } from './contracts';
 
 interface MockRun {
@@ -42,7 +47,8 @@ function draftFor(runId: string): ReportDraft {
 export async function createRun(input: RunCreateInput): Promise<RunCreateResponse> {
   const id = `run_mock_${++counter}`;
   runs.set(id, { id, input, contextCount: 0, mediaCount: 0 });
-  const recordingUrl = input.mode === 'debug' ? `${process.env.NEXT_PUBLIC_APP_URL ?? ''}/debug/${id}` : undefined;
+  const recordingUrl =
+    input.mode === 'debug' ? `${process.env.NEXT_PUBLIC_APP_URL ?? ''}/debug/${id}` : undefined;
   return { runId: id, status: 'created', recordingUrl };
 }
 
@@ -52,7 +58,10 @@ export async function postContext(runId: string, messages: SlackContextCandidate
   return { ok: true };
 }
 
-export async function postMedia(runId: string, _media: MediaArtifactInput): Promise<{ mediaArtifactId: string }> {
+export async function postMedia(
+  runId: string,
+  _media: MediaArtifactInput,
+): Promise<{ mediaArtifactId: string }> {
   const r = runs.get(runId);
   if (r) r.mediaCount += 1;
   return { mediaArtifactId: `media_${runId}_${r?.mediaCount ?? 1}` };
@@ -121,8 +130,24 @@ function emit(runId: string, partial: Omit<RunEvent, 'runId' | 'createdAt'>): vo
 
 function emitConfirmSequence(runId: string): void {
   const steps: Array<[number, Omit<RunEvent, 'runId' | 'createdAt'>]> = [
-    [150, { eventType: 'package.confirmed', status: 'package_confirmed', title: 'Confirmed', detail: 'You confirmed the report' }],
-    [800, { eventType: 'diagnosis.created', status: 'diagnosed', title: 'Diagnosed', detail: 'Symptom + 3 hypotheses' }],
+    [
+      150,
+      {
+        eventType: 'package.confirmed',
+        status: 'package_confirmed',
+        title: 'Confirmed',
+        detail: 'You confirmed the report',
+      },
+    ],
+    [
+      800,
+      {
+        eventType: 'diagnosis.created',
+        status: 'diagnosed',
+        title: 'Diagnosed',
+        detail: 'Symptom + 3 hypotheses',
+      },
+    ],
   ];
   for (const [ms, partial] of steps) setTimeout(() => emit(runId, partial), ms);
 }
@@ -130,10 +155,39 @@ function emitConfirmSequence(runId: string): void {
 function emitDispatchSequence(runId: string): void {
   const repo = runs.get(runId)?.input.repoUrl ?? 'https://github.com/yxshrk/electron';
   const steps: Array<[number, Omit<RunEvent, 'runId' | 'createdAt'>]> = [
-    [150, { eventType: 'agent.dispatched', status: 'dispatched', title: 'Dispatched', detail: 'Top hypothesis → sandbox' }],
-    [1400, { eventType: 'agent.reproduced', status: 'reproduced', title: 'Reproduced', detail: 'Export timed out at 30s on 10k rows' }],
-    [2400, { eventType: 'agent.fixed', status: 'fixed', title: 'Fixed', detail: 'Added pagination; test passes' }],
-    [3200, { eventType: 'pr.opened', status: 'shipped', title: 'PR opened', detail: 'Batch export + stream progress', url: `${repo}/pull/42`, payload: { prUrl: `${repo}/pull/42` } }],
+    [
+      150,
+      {
+        eventType: 'agent.dispatched',
+        status: 'dispatched',
+        title: 'Dispatched',
+        detail: 'Top hypothesis → sandbox',
+      },
+    ],
+    [
+      1400,
+      {
+        eventType: 'agent.reproduced',
+        status: 'reproduced',
+        title: 'Reproduced',
+        detail: 'Export timed out at 30s on 10k rows',
+      },
+    ],
+    [
+      2400,
+      { eventType: 'agent.fixed', status: 'fixed', title: 'Fixed', detail: 'Added pagination; test passes' },
+    ],
+    [
+      3200,
+      {
+        eventType: 'pr.opened',
+        status: 'shipped',
+        title: 'PR opened',
+        detail: 'Batch export + stream progress',
+        url: `${repo}/pull/42`,
+        payload: { prUrl: `${repo}/pull/42` },
+      },
+    ],
   ];
   for (const [ms, partial] of steps) setTimeout(() => emit(runId, partial), ms);
 }

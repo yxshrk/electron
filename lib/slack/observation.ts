@@ -35,7 +35,7 @@ export interface SlackObservation {
  */
 export function buildSlackObservation(
   run: SlackObservationRun,
-  messages: SlackObservationMessage[]
+  messages: SlackObservationMessage[],
 ): SlackObservation {
   const transcript = buildTranscript(run, messages);
   const symptomSeed = buildSymptomSeed(run, messages);
@@ -88,7 +88,11 @@ function buildSymptomSeed(run: SlackObservationRun, messages: SlackObservationMe
     .filter(Boolean);
   const joined = candidates.join(' ');
 
-  if (/(export|download).*(hang|stuck|crash|freeze)|(?:hang|stuck|crash|freeze).*(export|download)/i.test(joined)) {
+  if (
+    /(export|download).*(hang|stuck|crash|freeze)|(?:hang|stuck|crash|freeze).*(export|download)/i.test(
+      joined,
+    )
+  ) {
     return 'Report export hangs on large datasets';
   }
 
@@ -105,7 +109,7 @@ function buildSymptomSeed(run: SlackObservationRun, messages: SlackObservationMe
  */
 function buildEvidenceSummary(
   run: SlackObservationRun,
-  messages: SlackObservationMessage[]
+  messages: SlackObservationMessage[],
 ): EvidenceSummaryItem[] {
   const summary: EvidenceSummaryItem[] = [];
   if (run.command_text.trim()) {

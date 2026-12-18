@@ -47,8 +47,13 @@ export async function openModal(trigger_id: string, view: unknown): Promise<void
 }
 
 /** Get a file's metadata incl. the private download URL (url_private_download). */
-export async function fileInfo(file: string): Promise<{ url_private_download: string; mimetype: string; name: string }> {
-  const r = await call<{ file: { url_private_download: string; mimetype: string; name: string } }>('files.info', { file });
+export async function fileInfo(
+  file: string,
+): Promise<{ url_private_download: string; mimetype: string; name: string }> {
+  const r = await call<{ file: { url_private_download: string; mimetype: string; name: string } }>(
+    'files.info',
+    { file },
+  );
   return r.file;
 }
 

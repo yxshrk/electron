@@ -7,10 +7,21 @@ export const ROLES: Role[] = ['sales_csm', 'ceo', 'product', 'engineer'];
 export type RunMode = 'bug' | 'debug';
 
 export type RunStatus =
-  | 'created' | 'context_stored' | 'clarifying' | 'report_drafted' | 'package_confirmed'
-  | 'diagnosed' | 'dispatched' | 'reproduced' | 'fixed' | 'shipped'
-  | 'clarification_failed' | 'diagnosis_failed' | 'dispatch_failed'
-  | 'reproduction_failed' | 'pr_failed';
+  | 'created'
+  | 'context_stored'
+  | 'clarifying'
+  | 'report_drafted'
+  | 'package_confirmed'
+  | 'diagnosed'
+  | 'dispatched'
+  | 'reproduced'
+  | 'fixed'
+  | 'shipped'
+  | 'clarification_failed'
+  | 'diagnosis_failed'
+  | 'dispatch_failed'
+  | 'reproduction_failed'
+  | 'pr_failed';
 
 export const DEFAULT_REPO = 'https://github.com/yxshrk/electron';
 export const DEFAULT_CONTEXT_WINDOW = { messageLimit: 100, attachments: 3, maxPromptChars: 6000 };
@@ -35,7 +46,7 @@ export interface RunCreateResponse {
 }
 
 export type MediaKind =
-  | 'screenshot' | 'video' | 'screen_recording' | 'audio_recording' | 'transcript' | 'log' | 'other';
+  'screenshot' | 'video' | 'screen_recording' | 'audio_recording' | 'transcript' | 'log' | 'other';
 
 // POST /api/runs/{runId}/context — matches the route: { messages: SlackMessage[] }.
 // NOTE: his handler reads `ts`/`userId` (not slackMessageTs/slackUserId — the §8 doc is wrong).
@@ -118,7 +129,7 @@ export interface RunEvent {
   title: string;
   detail?: string;
   payload?: Record<string, unknown>;
-  url?: string;      // §8 /events puts the PR url here on pr.opened
+  url?: string; // §8 /events puts the PR url here on pr.opened
   actor?: string;
   createdAt?: string;
 }

@@ -28,7 +28,10 @@ test('dashboard stage rail marks done, active, and pending stages', () => {
 });
 
 test('dashboard JSON formatter is stable and readable', () => {
-  assert.equal(prettyJson({ symptomSeed: 'Report export hangs' }), '{\n  "symptomSeed": "Report export hangs"\n}');
+  assert.equal(
+    prettyJson({ symptomSeed: 'Report export hangs' }),
+    '{\n  "symptomSeed": "Report export hangs"\n}',
+  );
 });
 
 test('dashboard evidence helpers include recorder observations', () => {
@@ -48,7 +51,12 @@ test('dashboard filters queue views and owners', () => {
   const runs = [
     { status: 'report_drafted', started_by: 'U1', diagnosis_state: 'not_started' as const, pr_url: null },
     { status: 'diagnosed', started_by: 'U2', diagnosis_state: 'diagnosed' as const, pr_url: null },
-    { status: 'shipped', started_by: 'U1', diagnosis_state: 'diagnosed' as const, pr_url: 'https://github.com/yxshrk/electron/pull/1' },
+    {
+      status: 'shipped',
+      started_by: 'U1',
+      diagnosis_state: 'diagnosed' as const,
+      pr_url: 'https://github.com/yxshrk/electron/pull/1',
+    },
     { status: 'dispatch_failed', started_by: 'U3', diagnosis_state: 'diagnosed' as const, pr_url: null },
   ];
 

@@ -5,7 +5,13 @@ import { isSignedSlackRequest } from '@/lib/slack/verify';
 import { ackBlocks, reportBlocks, blocksForEvent } from '@/lib/slack/blocks';
 import { postMessage, updateMessage } from '@/lib/slack/client';
 import { gatherContext } from '@/lib/slack/context';
-import { createRun, postContext, draftBugBrief, mirrorEventsUntilTerminal, persistSlackThread } from '@/lib/slack/backend';
+import {
+  createRun,
+  postContext,
+  draftBugBrief,
+  mirrorEventsUntilTerminal,
+  persistSlackThread,
+} from '@/lib/slack/backend';
 import { DEFAULT_REPO, DEFAULT_CONTEXT_WINDOW, type RunCreateInput } from '@/lib/slack/contracts';
 import { background } from '@/lib/slack/after';
 
@@ -60,27 +66,41 @@ async function run(channelId: string, commandText: string, userId?: string): Pro
   const { runId } = await createRun(input);
 
   // Root status message — updated in place as the run advances.
-  const root = await postMessage({ channel: channelId, text: 'Reflex (report)', blocks: ackBlocks('bug', input.repoUrl) });
+  const root = await postMessage({
+    channel: channelId,
+    text: 'Reflex (report)',
+    blocks: ackBlocks('bug', input.repoUrl),
+  });
 
   // Persist the thread root so the backend can push the Approve-&-dispatch + PR cards into this
   // thread from setStatus (lib/slack/push) — those survive the mirror poll timing out before the
   // Replicas webhook ships the PR (minutes later).
-  await persistSlackThread(runId, root.channel, root.ts).catch(() => { /* push falls back to a channel post */ });
+  await persistSlackThread(runId, root.channel, root.ts).catch(() => {
+    /* push falls back to a channel post */
+  });
 
   // Gather + store nearby context (best-effort; never block the draft on a bad fetch).
-  let msgCount = 0, fileCount = 0;
+  let msgCount = 0,
+    fileCount = 0;
   try {
     const ctx = await gatherContext(channelId, input.contextWindow);
     msgCount = ctx.messages.length;
     fileCount = ctx.attachments.length;
     await postContext(runId, ctx.messages);
     // attachments need upload to Storage before /media (storageUrl required) — TODO, see events route
-  } catch { /* mock or missing scopes — proceed with the draft */ }
+  } catch {
+    /* mock or missing scopes — proceed with the draft */
+  }
 
   // Draft + post the confirmable report into the thread.
   const draft = await draftBugBrief(runId);
   const contextLine = `Used /reflex-report, ${msgCount} channel messages, and ${fileCount} file${fileCount === 1 ? '' : 's'}`;
-  await postMessage({ channel: root.channel, thread_ts: root.ts, text: 'Confirm the bug report', blocks: reportBlocks(draft, contextLine) });
+  await postMessage({
+    channel: root.channel,
+    thread_ts: root.ts,
+    text: 'Confirm the bug report',
+    blocks: reportBlocks(draft, contextLine),
+  });
 
   // Animate the root status card only. The Approve-&-dispatch and PR cards are server-pushed by
   // setStatus (lib/slack/push) so they survive this poll timing out before the agent ships its PR.

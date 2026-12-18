@@ -162,7 +162,7 @@ const demoRun: DashboardRun = {
   diagnosis_state: 'diagnosed',
   pr_url: 'https://github.com/yxshrk/electron/pull/10',
   pr_summary: 'Batched exporter with reproduction proof',
-  started_by: 'U_CSM'
+  started_by: 'U_CSM',
 };
 
 /**
@@ -173,17 +173,14 @@ const demoRun: DashboardRun = {
  */
 export async function getDashboardRuns(): Promise<DashboardListResult> {
   try {
-    const runs = await dbSelect<DashboardRun>(
-      'reflex_runs',
-      'order=created_at.desc&limit=100'
-    );
+    const runs = await dbSelect<DashboardRun>('reflex_runs', 'order=created_at.desc&limit=100');
     try {
       return { source: 'insforge', runs: await enrichRunSummaries(runs) };
     } catch (error) {
       return {
         source: 'insforge',
         error: `Showing partial run rows because related dashboard data could not be loaded: ${errorMessage(error)}`,
-        runs: runs.map((run) => ({ ...run, summary: summarizeRun(run), pr_url: null }))
+        runs: runs.map((run) => ({ ...run, summary: summarizeRun(run), pr_url: null })),
       };
     }
   } catch (error) {
@@ -203,29 +200,40 @@ export async function getDashboardRunDetail(runId: string): Promise<DashboardRun
     const run = await findRun(runId);
     if (!run) return null;
 
-    const [events, chatHistory, mediaArtifacts, bugBriefs, intakePackages, observations, diagnoses, pullRequests] =
-      await Promise.all([
-        dbSelect<DashboardRunEvent>('run_events', `run_id=eq.${run.id}&order=created_at.asc&limit=200`),
-        dbSelect<DashboardSlackMessage>('slack_context_messages', `run_id=eq.${run.id}&order=created_at.asc`),
-        dbSelect<DashboardMediaArtifact>('media_artifacts', `run_id=eq.${run.id}&order=created_at.asc`),
-        dbSelect<DashboardBugBrief>('bug_briefs', `run_id=eq.${run.id}&order=created_at.desc`),
-        dbSelect<DashboardIntakePackage>('intake_packages', `run_id=eq.${run.id}&order=created_at.desc`),
-        dbSelect<DashboardObservation>('observations', `run_id=eq.${run.id}&order=created_at.desc`),
-        dbSelect<DashboardDiagnosis>('diagnoses', `run_id=eq.${run.id}&order=created_at.desc`),
-        dbSelect<DashboardPullRequest>('pull_requests', `run_id=eq.${run.id}&order=created_at.desc`)
-      ]);
+    const [
+      events,
+      chatHistory,
+      mediaArtifacts,
+      bugBriefs,
+      intakePackages,
+      observations,
+      diagnoses,
+      pullRequests,
+    ] = await Promise.all([
+      dbSelect<DashboardRunEvent>('run_events', `run_id=eq.${run.id}&order=created_at.asc&limit=200`),
+      dbSelect<DashboardSlackMessage>('slack_context_messages', `run_id=eq.${run.id}&order=created_at.asc`),
+      dbSelect<DashboardMediaArtifact>('media_artifacts', `run_id=eq.${run.id}&order=created_at.asc`),
+      dbSelect<DashboardBugBrief>('bug_briefs', `run_id=eq.${run.id}&order=created_at.desc`),
+      dbSelect<DashboardIntakePackage>('intake_packages', `run_id=eq.${run.id}&order=created_at.desc`),
+      dbSelect<DashboardObservation>('observations', `run_id=eq.${run.id}&order=created_at.desc`),
+      dbSelect<DashboardDiagnosis>('diagnoses', `run_id=eq.${run.id}&order=created_at.desc`),
+      dbSelect<DashboardPullRequest>('pull_requests', `run_id=eq.${run.id}&order=created_at.desc`),
+    ]);
 
     const hypotheses = diagnoses[0]
       ? await dbSelect<DashboardHypothesis>(
           'hypotheses',
-          `diagnosis_id=eq.${diagnoses[0].id}&order=confidence.desc`
+          `diagnosis_id=eq.${diagnoses[0].id}&order=confidence.desc`,
         )
       : [];
     const agentRuns = await readAgentRuns(hypotheses);
 
     return {
       source: 'insforge',
-      run: { ...run, started_by: startedByFromEvents(events.filter((event) => event.event_type === 'run.created')) },
+      run: {
+        ...run,
+        started_by: startedByFromEvents(events.filter((event) => event.event_type === 'run.created')),
+      },
       events,
       chatHistory,
       mediaArtifacts,
@@ -235,7 +243,7 @@ export async function getDashboardRunDetail(runId: string): Promise<DashboardRun
       diagnoses,
       hypotheses,
       agentRuns,
-      pullRequests
+      pullRequests,
     };
   } catch (error) {
     if (runId !== DEMO_RUN_ID) return null;
@@ -254,29 +262,31 @@ async function enrichRunSummaries(runs: DashboardRun[]): Promise<DashboardRun[]>
   if (runs.length === 0) return [];
   const runFilter = `run_id=in.${inList(runs.map((run) => run.id))}`;
 
-  const [diagnoses, briefs, media, chatHistory, observations, pullRequests, createdEvents] = await Promise.all([
-    dbSelect<RunScoped<DashboardDiagnosis>>('diagnoses', `${runFilter}&order=created_at.desc`),
-    dbSelect<RunScoped<DashboardBugBrief>>('bug_briefs', `${runFilter}&order=created_at.desc`),
-    dbSelect<{ id: string; run_id: string }>('media_artifacts', `${runFilter}&select=id,run_id`),
-    dbSelect<{ id: string; run_id: string }>('slack_context_messages', `${runFilter}&select=id,run_id`),
-    dbSelect<{ id: string; run_id: string }>('observations', `${runFilter}&select=id,run_id`),
-    dbSelect<RunScoped<DashboardPullRequest>>('pull_requests', `${runFilter}&order=created_at.desc`),
-    dbSelect<RunScoped<{ actor: string | null }>>(
-      'run_events',
-      `${runFilter}&event_type=eq.run.created&order=created_at.asc&select=run_id,actor`
-    )
-  ]);
+  const [diagnoses, briefs, media, chatHistory, observations, pullRequests, createdEvents] =
+    await Promise.all([
+      dbSelect<RunScoped<DashboardDiagnosis>>('diagnoses', `${runFilter}&order=created_at.desc`),
+      dbSelect<RunScoped<DashboardBugBrief>>('bug_briefs', `${runFilter}&order=created_at.desc`),
+      dbSelect<{ id: string; run_id: string }>('media_artifacts', `${runFilter}&select=id,run_id`),
+      dbSelect<{ id: string; run_id: string }>('slack_context_messages', `${runFilter}&select=id,run_id`),
+      dbSelect<{ id: string; run_id: string }>('observations', `${runFilter}&select=id,run_id`),
+      dbSelect<RunScoped<DashboardPullRequest>>('pull_requests', `${runFilter}&order=created_at.desc`),
+      dbSelect<RunScoped<{ actor: string | null }>>(
+        'run_events',
+        `${runFilter}&event_type=eq.run.created&order=created_at.asc&select=run_id,actor`,
+      ),
+    ]);
 
   const latestDiagnosisByRun = firstByRunId(diagnoses);
   const latestBriefByRun = firstByRunId(briefs);
   const latestPullRequestByRun = firstByRunId(pullRequests);
   const diagnosisIds = diagnoses.map((diagnosis) => diagnosis.id);
-  const hypotheses = diagnosisIds.length > 0
-    ? await dbSelect<{ id: string; diagnosis_id: string }>(
-        'hypotheses',
-        `diagnosis_id=in.${inList(diagnosisIds)}&select=id,diagnosis_id`
-      )
-    : [];
+  const hypotheses =
+    diagnosisIds.length > 0
+      ? await dbSelect<{ id: string; diagnosis_id: string }>(
+          'hypotheses',
+          `diagnosis_id=in.${inList(diagnosisIds)}&select=id,diagnosis_id`,
+        )
+      : [];
   const hypothesisCountByDiagnosis = countBy(hypotheses, (hypothesis) => hypothesis.diagnosis_id);
   const mediaCountByRun = countBy(media, (artifact) => artifact.run_id);
   const chatCountByRun = countBy(chatHistory, (message) => message.run_id);
@@ -293,11 +303,11 @@ async function enrichRunSummaries(runs: DashboardRun[]): Promise<DashboardRun[]>
       media_count: mediaCountByRun.get(run.id) ?? 0,
       chat_message_count: chatCountByRun.get(run.id) ?? 0,
       observation_count: observationCountByRun.get(run.id) ?? 0,
-      hypothesis_count: diagnosis ? hypothesisCountByDiagnosis.get(diagnosis.id) ?? 0 : 0,
+      hypothesis_count: diagnosis ? (hypothesisCountByDiagnosis.get(diagnosis.id) ?? 0) : 0,
       diagnosis_state: diagnosis ? 'diagnosed' : 'not_started',
       pr_url: pr?.github_url ?? null,
       pr_summary: pr?.summary ?? null,
-      started_by: startedByFromEvents(createdEvent ? [createdEvent] : [])
+      started_by: startedByFromEvents(createdEvent ? [createdEvent] : []),
     };
   });
 }
@@ -322,11 +332,7 @@ function startedByFromEvents(events: Array<{ actor: string | null }>): string | 
  * @returns Human-readable summary for the run.
  * @sideEffects None.
  */
-function summarizeRun(
-  run: DashboardRun,
-  diagnosis?: DashboardDiagnosis,
-  brief?: DashboardBugBrief
-): string {
+function summarizeRun(run: DashboardRun, diagnosis?: DashboardDiagnosis, brief?: DashboardBugBrief): string {
   return (
     diagnosis?.symptom ||
     brief?.actual_behavior ||
@@ -396,7 +402,7 @@ export function expectedSchemaTables(): string[] {
     'diagnoses',
     'hypotheses',
     'agent_runs',
-    'pull_requests'
+    'pull_requests',
   ];
 }
 
@@ -452,12 +458,30 @@ function demoDetail(): DashboardRunDetail {
     events: [
       event('run.created', 'created', 'Run created', 'Slack report started from /reflex-report', 0),
       event('context.stored', 'context_stored', 'Context stored', 'Used 8 Slack messages and 2 files', 20),
-      event('report.drafted', 'report_drafted', 'Bug report drafted', 'Report export screen hangs on large datasets', 45),
+      event(
+        'report.drafted',
+        'report_drafted',
+        'Bug report drafted',
+        'Report export screen hangs on large datasets',
+        45,
+      ),
       event('package.confirmed', 'package_confirmed', 'Package confirmed', 'CSM confirmed the report', 70),
-      event('diagnosis.created', 'diagnosed', 'Diagnosis ready', 'Top hypothesis: unbounded report query', 100),
-      event('agent.reproduced', 'reproduced', 'Bug reproduced', 'Large export exceeded synchronous row budget', 140),
+      event(
+        'diagnosis.created',
+        'diagnosed',
+        'Diagnosis ready',
+        'Top hypothesis: unbounded report query',
+        100,
+      ),
+      event(
+        'agent.reproduced',
+        'reproduced',
+        'Bug reproduced',
+        'Large export exceeded synchronous row budget',
+        140,
+      ),
       event('agent.fixed', 'fixed', 'Fix verified', 'Batched export path completed large fixture', 180),
-      event('pr.opened', 'shipped', 'PR opened', 'PR linked with reproduction evidence', 210)
+      event('pr.opened', 'shipped', 'PR opened', 'PR linked with reproduction evidence', 210),
     ],
     chatHistory: [
       {
@@ -466,12 +490,22 @@ function demoDetail(): DashboardRunDetail {
         slack_user_id: 'U_CSM',
         text: 'Customer says large report export hangs and then the frontend crashes.',
         permalink: null,
-        has_files: true
-      }
+        has_files: true,
+      },
     ],
     mediaArtifacts: [
-      artifact('media_export_video_1', 'video', 'slack_file', 'export clicked, spinner appears, frontend crashes'),
-      artifact('media_export_screenshot_1', 'screenshot', 'slack_file', 'report export screen stuck in loading state')
+      artifact(
+        'media_export_video_1',
+        'video',
+        'slack_file',
+        'export clicked, spinner appears, frontend crashes',
+      ),
+      artifact(
+        'media_export_screenshot_1',
+        'screenshot',
+        'slack_file',
+        'report export screen stuck in loading state',
+      ),
     ],
     bugBriefs: [
       {
@@ -479,18 +513,27 @@ function demoDetail(): DashboardRunDetail {
         where_it_happens: 'Report export screen',
         actual_behavior: 'Large report export hangs or crashes.',
         expected_behavior: 'Export should complete or show progress.',
-        reproduction_context: 'CSM attached a short recording and screenshot from the customer reporting page.',
+        reproduction_context:
+          'CSM attached a short recording and screenshot from the customer reporting page.',
         affected_surface: 'frontend',
         evidence_summary: [
           { kind: 'slack_message', summary: 'CSM reports the large export hangs and then crashes.' },
-          { kind: 'video', mediaArtifactId: 'media_export_video_1', summary: 'Recording shows export click followed by stuck loading state.' },
-          { kind: 'screenshot', mediaArtifactId: 'media_export_screenshot_1', summary: 'Screenshot captures the report export screen in a stuck state.' }
+          {
+            kind: 'video',
+            mediaArtifactId: 'media_export_video_1',
+            summary: 'Recording shows export click followed by stuck loading state.',
+          },
+          {
+            kind: 'screenshot',
+            mediaArtifactId: 'media_export_screenshot_1',
+            summary: 'Screenshot captures the report export screen in a stuck state.',
+          },
         ],
         missing_info: ['Exact customer dataset size is approximate', 'Browser/version not captured'],
         agent_prompt_preview:
           'Investigate the report export flow for large datasets. Reproduce from the attached recording and Slack context before changing code. Focus on whether the frontend waits on an unbounded backend export response or blocks while building the export payload.',
-        status: 'confirmed'
-      }
+        status: 'confirmed',
+      },
     ],
     intakePackages: [
       {
@@ -499,18 +542,19 @@ function demoDetail(): DashboardRunDetail {
           whereItHappens: 'Report export screen',
           actualBehavior: 'Large report export hangs or crashes.',
           expectedBehavior: 'Export should complete or show progress.',
-          affectedSurface: 'frontend'
+          affectedSurface: 'frontend',
         },
         chat_history: ['msg_demo_1'],
         media_artifacts: ['media_export_video_1', 'media_export_screenshot_1'],
         debug_capture_artifacts: [],
-        status: 'confirmed'
-      }
+        status: 'confirmed',
+      },
     ],
     observations: [
       {
         id: 'obs_export_hang_01',
-        transcript: 'Customer says the export hangs after clicking Export on a large report. Recording shows spinner stuck and no file download.',
+        transcript:
+          'Customer says the export hangs after clicking Export on a large report. Recording shows spinner stuck and no file download.',
         screenshot_url: null,
         visible_state: {
           source: 'slack_context',
@@ -518,10 +562,10 @@ function demoDetail(): DashboardRunDetail {
           messageCount: 8,
           fileMessageCount: 2,
           screen: 'report export',
-          ui: 'spinner active / unresponsive'
+          ui: 'spinner active / unresponsive',
         },
-        created_at: DEMO_CREATED_AT
-      }
+        created_at: DEMO_CREATED_AT,
+      },
     ],
     diagnoses: [
       {
@@ -531,10 +575,10 @@ function demoDetail(): DashboardRunDetail {
         evidence: [
           'Slack report names large report export as the failing workflow',
           'Recording shows stuck loading state after clicking Export',
-          'Screenshot confirms the user remains on the export screen'
+          'Screenshot confirms the user remains on the export screen',
         ],
-        created_at: '2026-06-06T20:01:40.000Z'
-      }
+        created_at: '2026-06-06T20:01:40.000Z',
+      },
     ],
     hypotheses: [
       {
@@ -543,24 +587,26 @@ function demoDetail(): DashboardRunDetail {
         confidence: 0.72,
         reproduction_plan: 'Seed a large dataset and trigger report export from the reporting page.',
         expected_failure: 'Export exceeds the synchronous row budget or spinner never resolves.',
-        status: 'fixed'
+        status: 'fixed',
       },
       {
         id: 'hyp_2_streaming_missing',
         title: 'Missing pagination or streaming on export',
         confidence: 0.58,
-        reproduction_plan: 'Run export against a large fixture and inspect memory/response growth while the UI waits.',
+        reproduction_plan:
+          'Run export against a large fixture and inspect memory/response growth while the UI waits.',
         expected_failure: 'The response is built fully in memory before the browser receives a file.',
-        status: 'pending'
+        status: 'pending',
       },
       {
         id: 'hyp_3_timeout_mismatch',
         title: 'Client/proxy timeout mismatch',
         confidence: 0.41,
         reproduction_plan: 'Compare frontend timeout, proxy timeout, and backend export processing time.',
-        expected_failure: 'Backend continues work after the client has already timed out or stopped updating.',
-        status: 'pending'
-      }
+        expected_failure:
+          'Backend continues work after the client has already timed out or stopped updating.',
+        status: 'pending',
+      },
     ],
     agentRuns: [
       {
@@ -568,8 +614,11 @@ function demoDetail(): DashboardRunDetail {
         provider: 'scripted',
         status: 'shipped',
         logs_url: null,
-        result: { failingCommand: 'npm run test:export-large:repro', passingCommand: 'npm run test:export-large:fixed' }
-      }
+        result: {
+          failingCommand: 'npm run test:export-large:repro',
+          passingCommand: 'npm run test:export-large:fixed',
+        },
+      },
     ],
     pullRequests: [
       {
@@ -577,9 +626,9 @@ function demoDetail(): DashboardRunDetail {
         github_url: 'https://github.com/yxshrk/electron/pull/10',
         root_cause: 'Report export uses the unbounded synchronous export path for large datasets.',
         summary: 'Route the default export through the bounded batched exporter.',
-        verification: 'Large export fixture completes under the demo timeout.'
-      }
-    ]
+        verification: 'Large export fixture completes under the demo timeout.',
+      },
+    ],
   };
 }
 
@@ -599,7 +648,7 @@ function event(
   status: string,
   title: string,
   detail: string,
-  offsetSeconds: number
+  offsetSeconds: number,
 ): DashboardRunEvent {
   return {
     id: `evt_${eventType}`,
@@ -608,7 +657,7 @@ function event(
     title,
     detail,
     actor: 'U_CSM',
-    created_at: new Date(Date.parse(DEMO_CREATED_AT) + offsetSeconds * 1000).toISOString()
+    created_at: new Date(Date.parse(DEMO_CREATED_AT) + offsetSeconds * 1000).toISOString(),
   };
 }
 
@@ -622,18 +671,13 @@ function event(
  * @returns Dashboard media artifact row.
  * @sideEffects None.
  */
-function artifact(
-  id: string,
-  kind: string,
-  source: string,
-  summary: string
-): DashboardMediaArtifact {
+function artifact(id: string, kind: string, source: string, summary: string): DashboardMediaArtifact {
   return {
     id,
     kind,
     source,
     storage_url: `insforge://reflex-evidence/runs/${DEMO_RUN_ID}/${id}`,
-    summary
+    summary,
   };
 }
 

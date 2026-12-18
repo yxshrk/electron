@@ -12,7 +12,9 @@ export function background(promise: Promise<unknown>): void {
   if (process.env.VERCEL) {
     import('@vercel/functions')
       .then(({ waitUntil }) => waitUntil(p))
-      .catch(() => { /* fall through: promise already running */ });
+      .catch(() => {
+        /* fall through: promise already running */
+      });
   }
   // local dev: the persistent server keeps `p` alive on its own.
 }

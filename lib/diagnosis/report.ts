@@ -1,7 +1,7 @@
 // Draft a confirmable bug report from segmented evidence (docs/TECHNICAL_DOCUMENT.md draft-bug-brief).
 // The point is a fast confirmation gate before spending diagnosis/agent tokens - placeholders are fine.
-import type { AffectedSurface, EvidenceSummaryItem, Role } from "@/lib/insforge/types";
-import type { SegmentResult } from "./segment";
+import type { AffectedSurface, EvidenceSummaryItem, Role } from '@/lib/insforge/types';
+import type { SegmentResult } from './segment';
 
 export interface DraftInput {
   role: Role;
@@ -22,7 +22,8 @@ export interface DraftFields {
   agentPromptPreview: string;
 }
 
-const EXPORT_HANG_PATTERN = /(?:report\s+)?export.*(?:hang|stuck|crash|freeze)|(?:hang|stuck|crash|freeze).*(?:report\s+)?export/i;
+const EXPORT_HANG_PATTERN =
+  /(?:report\s+)?export.*(?:hang|stuck|crash|freeze)|(?:hang|stuck|crash|freeze).*(?:report\s+)?export/i;
 
 /**
  * Drafts a confirmable bug report from captured evidence.
@@ -36,30 +37,30 @@ export function draftReport(input: DraftInput): DraftFields {
 
   if (EXPORT_HANG_PATTERN.test(segment.symptomSeed)) {
     return {
-      whereItHappens: "Report export screen",
-      actualBehavior: "When the user exports a large report, the frontend hangs or stops responding.",
-      expectedBehavior: "The export should complete or show progress without hanging.",
-      reproductionContext: "Large customer report export from the reporting page.",
-      affectedSurface: "frontend",
+      whereItHappens: 'Report export screen',
+      actualBehavior: 'When the user exports a large report, the frontend hangs or stops responding.',
+      expectedBehavior: 'The export should complete or show progress without hanging.',
+      reproductionContext: 'Large customer report export from the reporting page.',
+      affectedSurface: 'frontend',
       evidenceSummary: segment.evidenceSummary,
-      missingInfo: ["Exact dataset size is approximate", "Browser/version not captured"],
+      missingInfo: ['Exact dataset size is approximate', 'Browser/version not captured'],
       agentPromptPreview:
-        "Investigate the report export flow. The user reports that exporting a large report hangs. " +
-        "Confirm whether the export handler blocks or waits on an unbounded backend response before changing code.",
+        'Investigate the report export flow. The user reports that exporting a large report hangs. ' +
+        'Confirm whether the export handler blocks or waits on an unbounded backend response before changing code.',
     };
   }
 
   // Generic draft from the captured narration/notes.
-  const where = input.notes?.slice(0, 80) || "Captured during live reproduction";
+  const where = input.notes?.slice(0, 80) || 'Captured during live reproduction';
   const actual = segment.symptomSeed;
   return {
     whereItHappens: where,
     actualBehavior: actual,
     expectedBehavior: undefined,
     reproductionContext: input.transcript?.slice(0, 200),
-    affectedSurface: "unknown",
+    affectedSurface: 'unknown',
     evidenceSummary: segment.evidenceSummary,
-    missingInfo: ["Expected behavior not stated", "Affected surface inferred"],
+    missingInfo: ['Expected behavior not stated', 'Affected surface inferred'],
     agentPromptPreview: `Investigate: ${actual}. Reproduce from the attached recording before changing code.`,
   };
 }

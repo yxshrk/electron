@@ -3,10 +3,10 @@
 // Confirm / Approve-&-dispatch / PR cards straight into the thread (lib/slack/push), independent of
 // the in-process mirror poll. Called by the slash routes right after they post the thread's root
 // message — that root message's ts is the thread the cards reply into.
-import { NextRequest, NextResponse } from "next/server";
-import { dbUpdate } from "@/lib/insforge/db";
+import { NextRequest, NextResponse } from 'next/server';
+import { dbUpdate } from '@/lib/insforge/db';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 
 /**
  * Stores the Slack channel and thread root for a run.
@@ -20,10 +20,10 @@ export async function POST(req: NextRequest, { params }: { params: { runId: stri
   const { runId } = params;
   const body = (await req.json().catch(() => ({}))) as { channel?: string; threadTs?: string };
   if (!body.threadTs) {
-    return NextResponse.json({ error: "threadTs required" }, { status: 400 });
+    return NextResponse.json({ error: 'threadTs required' }, { status: 400 });
   }
   const patch: Record<string, unknown> = { slack_thread_ts: body.threadTs };
   if (body.channel) patch.slack_channel_id = body.channel;
-  await dbUpdate("reflex_runs", `id=eq.${runId}`, patch);
+  await dbUpdate('reflex_runs', `id=eq.${runId}`, patch);
   return NextResponse.json({ ok: true });
 }

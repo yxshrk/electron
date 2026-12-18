@@ -32,15 +32,12 @@ export function exportReportCsv(records: ReportRow[], options: ReportExportOptio
  * @returns CSV text for small exports.
  * @sideEffects None.
  */
-export function exportReportCsvUnbounded(
-  records: ReportRow[],
-  options: ReportExportOptions = {}
-): string {
+export function exportReportCsvUnbounded(records: ReportRow[], options: ReportExportOptions = {}): string {
   const maxSynchronousRows = options.maxSynchronousRows ?? DEFAULT_MAX_SYNCHRONOUS_ROWS;
 
   if (records.length > maxSynchronousRows) {
     throw new Error(
-      `Report export exceeded the synchronous row budget: ${records.length} rows > ${maxSynchronousRows}.`
+      `Report export exceeded the synchronous row budget: ${records.length} rows > ${maxSynchronousRows}.`,
     );
   }
 
@@ -55,10 +52,7 @@ export function exportReportCsvUnbounded(
  * @returns CSV text for the provided report rows.
  * @sideEffects None.
  */
-export function exportReportCsvBatched(
-  records: ReportRow[],
-  options: ReportExportOptions = {}
-): string {
+export function exportReportCsvBatched(records: ReportRow[], options: ReportExportOptions = {}): string {
   const batchSize = options.batchSize ?? DEFAULT_BATCH_SIZE;
   const includeHeader = options.includeHeader ?? true;
   const chunks: string[] = includeHeader ? [serializeCsvHeader()] : [];
@@ -97,10 +91,10 @@ function serializeCsvRows(records: ReportRow[], includeHeader: boolean): string 
       record.region,
       String(record.amountCents),
       record.status,
-      record.updatedAt
+      record.updatedAt,
     ]
       .map(escapeCsvValue)
-      .join(',')
+      .join(','),
   );
 
   if (includeHeader) {

@@ -19,13 +19,16 @@ function slackRequest(signature: string, timestamp: string): Request {
 
 test('verifySlackRequest accepts a genuine signature', () => {
   const timestamp = '1700000000';
-  assert.equal(verifySlackRequest({
-    signingSecret: SECRET,
-    signature: sign(SECRET, timestamp, RAW_BODY),
-    timestamp,
-    rawBody: RAW_BODY,
-    nowSeconds: 1700000005,
-  }), true);
+  assert.equal(
+    verifySlackRequest({
+      signingSecret: SECRET,
+      signature: sign(SECRET, timestamp, RAW_BODY),
+      timestamp,
+      rawBody: RAW_BODY,
+      nowSeconds: 1700000005,
+    }),
+    true,
+  );
 });
 
 test('verifySlackRequest rejects forged, stale, and unsigned requests', () => {
@@ -43,13 +46,16 @@ test('verifySlackRequest rejects forged, stale, and unsigned requests', () => {
 test('verifySlackRequest fails closed when the signing secret is empty', () => {
   const timestamp = '1700000000';
   // Anyone can compute an HMAC with an empty key, so this must never verify.
-  assert.equal(verifySlackRequest({
-    signingSecret: '',
-    signature: sign('', timestamp, RAW_BODY),
-    timestamp,
-    rawBody: RAW_BODY,
-    nowSeconds: 1700000005,
-  }), false);
+  assert.equal(
+    verifySlackRequest({
+      signingSecret: '',
+      signature: sign('', timestamp, RAW_BODY),
+      timestamp,
+      rawBody: RAW_BODY,
+      nowSeconds: 1700000005,
+    }),
+    false,
+  );
 });
 
 test('isSignedSlackRequest reads the signing secret and Slack headers', () => {
@@ -57,13 +63,19 @@ test('isSignedSlackRequest reads the signing secret and Slack headers', () => {
   const timestamp = String(Math.floor(Date.now() / 1000));
   try {
     process.env.SLACK_SIGNING_SECRET = SECRET;
-    assert.equal(isSignedSlackRequest(slackRequest(sign(SECRET, timestamp, RAW_BODY), timestamp), RAW_BODY), true);
+    assert.equal(
+      isSignedSlackRequest(slackRequest(sign(SECRET, timestamp, RAW_BODY), timestamp), RAW_BODY),
+      true,
+    );
 
     delete process.env.SLACK_SIGNING_SECRET;
     const originalError = console.error;
     console.error = () => {};
     try {
-      assert.equal(isSignedSlackRequest(slackRequest(sign('', timestamp, RAW_BODY), timestamp), RAW_BODY), false);
+      assert.equal(
+        isSignedSlackRequest(slackRequest(sign('', timestamp, RAW_BODY), timestamp), RAW_BODY),
+        false,
+      );
     } finally {
       console.error = originalError;
     }

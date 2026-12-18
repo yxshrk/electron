@@ -16,10 +16,7 @@ test('Replicas prompt includes confirmed package and reproduction plan', () => {
 });
 
 test('Replicas task name is stable for callback correlation', () => {
-  assert.equal(
-    buildReplicasTaskName(input),
-    'replicas_run_export_hang_01_unbounded_report_query'
-  );
+  assert.equal(buildReplicasTaskName(input), 'replicas_run_export_hang_01_unbounded_report_query');
 });
 
 test('PR body includes source run, root cause, fix, and verification', () => {
@@ -31,14 +28,14 @@ test('PR body includes source run, root cause, fix, and verification', () => {
     fixSummary: 'Use batched export.',
     verification: 'Large export fixture passes.',
     provider: 'scripted',
-    prUrl: 'https://github.com/yxshrk/electron/pull/123'
+    prUrl: 'https://github.com/yxshrk/electron/pull/123',
   };
 
   const body = buildPullRequestBody(
     input,
     evidence,
     'npm run test:export-large:repro',
-    'npm run test:export-large:fixed'
+    'npm run test:export-large:fixed',
   );
 
   assert.match(body, /Source run: run_export_hang_01/);

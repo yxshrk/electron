@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Reflex",
-  description: "From a complaint to a merged PR, without a single ticket written.",
+  title: 'Reflex',
+  description: 'From a complaint to a merged PR, without a single ticket written.',
 };
 
 /**
@@ -19,7 +19,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="topbar">
           <div className="topbar-inner">
-            <a className="brand" href="/">Reflex</a>
+            <a className="brand" href="/">
+              Reflex
+            </a>
             <nav>
               <a href="/dashboard">Dashboard</a>
             </nav>

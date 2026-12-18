@@ -3,42 +3,31 @@
 // reflex_runs migration. The Slack and agent layers import from here - keep these stable.
 
 export type RunStatus =
-  | "created"
-  | "context_stored"
-  | "clarifying"
-  | "report_drafted"
-  | "package_confirmed"
-  | "diagnosed"
-  | "dispatched"
-  | "reproduced"
-  | "fixed"
-  | "shipped"
+  | 'created'
+  | 'context_stored'
+  | 'clarifying'
+  | 'report_drafted'
+  | 'package_confirmed'
+  | 'diagnosed'
+  | 'dispatched'
+  | 'reproduced'
+  | 'fixed'
+  | 'shipped'
   // failure states
-  | "clarification_failed"
-  | "diagnosis_failed"
-  | "dispatch_failed"
-  | "reproduction_failed"
-  | "pr_failed";
+  | 'clarification_failed'
+  | 'diagnosis_failed'
+  | 'dispatch_failed'
+  | 'reproduction_failed'
+  | 'pr_failed';
 
-export type RunMode = "bug" | "debug";
-export type RunSource = "slack" | "web" | "manual";
-export type Role = "sales_csm" | "ceo" | "product" | "engineer";
+export type RunMode = 'bug' | 'debug';
+export type RunSource = 'slack' | 'web' | 'manual';
+export type Role = 'sales_csm' | 'ceo' | 'product' | 'engineer';
 
 export type MediaKind =
-  | "screenshot"
-  | "video"
-  | "screen_recording"
-  | "audio_recording"
-  | "transcript"
-  | "log"
-  | "other";
+  'screenshot' | 'video' | 'screen_recording' | 'audio_recording' | 'transcript' | 'log' | 'other';
 
-export type MediaSource =
-  | "slack_file"
-  | "debug_capture"
-  | "manual_upload"
-  | "replicas"
-  | "manual";
+export type MediaSource = 'slack_file' | 'debug_capture' | 'manual_upload' | 'replicas' | 'manual';
 
 // ---- C1: run creation (Slack -> run API) ----
 export interface RunCreateInput {
@@ -59,12 +48,12 @@ export interface RunCreateInput {
 
 export interface RunCreateResult {
   runId: string;
-  status: "created";
+  status: 'created';
   recordingUrl?: string;
 }
 
 // ---- C2: report draft (run API -> Slack / recorder) ----
-export type AffectedSurface = "frontend" | "backend" | "mobile" | "infra" | "unknown";
+export type AffectedSurface = 'frontend' | 'backend' | 'mobile' | 'infra' | 'unknown';
 
 export interface EvidenceSummaryItem {
   kind: string;
@@ -75,7 +64,7 @@ export interface EvidenceSummaryItem {
 export interface ReportDraft {
   runId: string;
   bugBriefId: string;
-  status: "needs_confirmation";
+  status: 'needs_confirmation';
   whereItHappens: string;
   actualBehavior: string;
   expectedBehavior?: string;
@@ -95,7 +84,7 @@ export interface IntakePackage {
   chatHistoryMessageCount: number;
   mediaArtifactCount: number;
   debugArtifactCount: number;
-  status: "confirmed";
+  status: 'confirmed';
 }
 
 // ---- C4: dispatch handoff (run API -> agent dispatcher) ----
@@ -119,13 +108,13 @@ export interface DispatchInput {
 export interface EvidencePayload {
   runId: string;
   hypothesisId: string;
-  status: "reproduced" | "fixed" | "shipped" | "reproduction_failed" | "pr_failed";
+  status: 'reproduced' | 'fixed' | 'shipped' | 'reproduction_failed' | 'pr_failed';
   rootCause: string;
   fixSummary: string;
   verification: string;
   logsUrl?: string;
   prUrl?: string;
-  provider: "replicas" | "scripted";
+  provider: 'replicas' | 'scripted';
 }
 
 // ---- C6: run event (run API writes; Slack + dashboard read) ----

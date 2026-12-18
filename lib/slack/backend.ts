@@ -2,19 +2,35 @@
 // buildable/testable before /api/runs exists. REFLEX_BACKEND=mock (default in dev) -> in-memory.
 
 import type {
-  ConfirmInput, DraftConfig, MediaArtifactInput, ReportDraft,
-  RunCreateInput, RunCreateResponse, RunEvent, SlackContextCandidate,
+  ConfirmInput,
+  DraftConfig,
+  MediaArtifactInput,
+  ReportDraft,
+  RunCreateInput,
+  RunCreateResponse,
+  RunEvent,
+  SlackContextCandidate,
 } from './contracts';
 import * as mock from './mock-backend';
 
 const DEFAULT_DRAFT_CONFIG: DraftConfig = {
-  includeSlackHistory: true, messageLimit: 100, includeAttachments: true,
-  attachmentLimit: 3, includeDebugCapture: true, maxPromptChars: 6000,
+  includeSlackHistory: true,
+  messageLimit: 100,
+  includeAttachments: true,
+  attachmentLimit: 3,
+  includeDebugCapture: true,
+  maxPromptChars: 6000,
 };
 
 const useMock = (process.env.REFLEX_BACKEND ?? 'mock') === 'mock';
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
-const TERMINAL_STATUSES = new Set(['shipped', 'diagnosis_failed', 'dispatch_failed', 'reproduction_failed', 'pr_failed']);
+const TERMINAL_STATUSES = new Set([
+  'shipped',
+  'diagnosis_failed',
+  'dispatch_failed',
+  'reproduction_failed',
+  'pr_failed',
+]);
 // Event-poll window. Must outlast a full recorder session (open app, reproduce, narrate) plus the
 // back-half pipeline, or the record flow's report_drafted/Confirm card is missed. 400 × 1.5s = 10 min.
 const POLL_INTERVAL_MS = 1500;
@@ -110,7 +126,10 @@ export function postMedia(runId: string, media: MediaArtifactInput): Promise<{ m
 }
 
 /** Ask the run API to draft the confirmable report (section 8: config body). */
-export function draftBugBrief(runId: string, config: DraftConfig = DEFAULT_DRAFT_CONFIG): Promise<ReportDraft> {
+export function draftBugBrief(
+  runId: string,
+  config: DraftConfig = DEFAULT_DRAFT_CONFIG,
+): Promise<ReportDraft> {
   return useMock ? mock.draftBugBrief(runId) : post(`/api/runs/${runId}/draft-bug-brief`, config);
 }
 
@@ -169,7 +188,11 @@ export async function getDiagnosis(runId: string): Promise<DiagnosisSummary> {
     const detail = await get<RunDetailResponse>(`/api/runs/${runId}`);
     return {
       symptom: detail.diagnoses?.[0]?.symptom,
-      hypotheses: (detail.hypotheses ?? []).map((h) => ({ id: h.id, title: h.title, confidence: h.confidence })),
+      hypotheses: (detail.hypotheses ?? []).map((h) => ({
+        id: h.id,
+        title: h.title,
+        confidence: h.confidence,
+      })),
     };
   } catch {
     return { hypotheses: [] };
@@ -191,7 +214,9 @@ export function dispatch(
   opts: { hypothesisId?: string; provider?: 'replicas' | 'scripted'; createPr?: boolean } = {},
 ): Promise<{ ok: true }> {
   if (useMock) return mock.dispatch(runId, opts);
-  return post(`/api/runs/${runId}/dispatch`, { createPr: opts.createPr ?? true, ...opts }).then(() => ({ ok: true }));
+  return post(`/api/runs/${runId}/dispatch`, { createPr: opts.createPr ?? true, ...opts }).then(() => ({
+    ok: true,
+  }));
 }
 
 /**
@@ -210,7 +235,9 @@ export function subscribe(runId: string, onEvent: RunEventHandler): () => void {
   void pollRunEvents(runId, seen, onEvent, () => closed).catch((error) => {
     if (!closed) console.error(error);
   });
-  return () => { closed = true; };
+  return () => {
+    closed = true;
+  };
 }
 
 /**
@@ -242,7 +269,7 @@ async function pollRunEvents(
   runId: string,
   seen: Set<string>,
   onEvent: RunEventHandler,
-  isClosed: () => boolean
+  isClosed: () => boolean,
 ): Promise<void> {
   for (let i = 0; i < MAX_POLLS && !isClosed(); i++) {
     const detail = await get<RunDetailResponse>(`/api/runs/${runId}`);

@@ -26,15 +26,12 @@ export async function POST(request: Request): Promise<Response> {
         status: 'accepted',
         evidence,
         persistence: 'persisted',
-        ...persisted
+        ...persisted,
       },
-      { status: 202 }
+      { status: 202 },
     );
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : String(error) },
-      { status: 400 }
-    );
+    return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 400 });
   }
 }
 
@@ -61,6 +58,6 @@ function normalizeEvidencePayload(payload: unknown): EvidencePayload {
     verification: candidate.verification ?? '',
     logsUrl: candidate.logsUrl,
     prUrl: candidate.prUrl,
-    provider: candidate.provider ?? 'replicas'
+    provider: candidate.provider ?? 'replicas',
   };
 }

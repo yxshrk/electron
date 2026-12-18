@@ -12,5 +12,5 @@ test('dispatch route calls the dispatcher directly instead of self-fetching disp
 test('dispatch route treats already-started runs as idempotent no-ops', () => {
   assert.match(dispatchRoute, /isDispatchAlreadyStarted\(run\.status\)/);
   assert.match(dispatchRoute, /idempotent: true/);
-  assert.match(dispatchRoute, /"dispatched", "reproduced", "fixed", "shipped"/);
+  assert.match(dispatchRoute, /(['"])dispatched\1, \1reproduced\1, \1fixed\1, \1shipped\1/);
 });

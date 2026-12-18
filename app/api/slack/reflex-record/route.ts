@@ -32,7 +32,10 @@ export async function POST(req: Request): Promise<Response> {
 
   background(run(channelId, userId));
 
-  return Response.json({ response_type: 'ephemeral', text: '🎥 Reflex (record) — opening a recorder for you…' });
+  return Response.json({
+    response_type: 'ephemeral',
+    text: '🎥 Reflex (record) — opening a recorder for you…',
+  });
 }
 
 /**
@@ -60,22 +63,38 @@ async function run(channelId: string, userId?: string): Promise<void> {
   // Use the recordingUrl the run API returns; fall back to this app's origin.
   const recorderUrl = recordingUrl ?? `${appUrl}/debug/${runId}`;
 
-  const root = await postMessage({ channel: channelId, text: 'Open the Reflex recorder', blocks: recorderBlocks(runId, recorderUrl) });
+  const root = await postMessage({
+    channel: channelId,
+    text: 'Open the Reflex recorder',
+    blocks: recorderBlocks(runId, recorderUrl),
+  });
 
   // Persist the thread root so the backend can push the Confirm / Approve-&-dispatch / PR cards
   // straight into this thread from setStatus (lib/slack/push) — those survive even if the mirror
   // poll below dies (Next dev teardown) or times out before the agent ships its PR.
-  await persistSlackThread(runId, root.channel, root.ts).catch(() => { /* push falls back to a channel post */ });
+  await persistSlackThread(runId, root.channel, root.ts).catch(() => {
+    /* push falls back to a channel post */
+  });
 
   // Animate the live timeline only. The actionable cards are server-pushed (see above); keeping
   // them out of this poll means a dead/timed-out poll can no longer drop them.
   let timelineTs: string | undefined;
   await mirrorEventsUntilTerminal(runId, async (ev) => {
     if (!timelineTs) {
-      const m = await postMessage({ channel: root.channel, thread_ts: root.ts, text: ev.title, blocks: blocksForEvent(ev) });
+      const m = await postMessage({
+        channel: root.channel,
+        thread_ts: root.ts,
+        text: ev.title,
+        blocks: blocksForEvent(ev),
+      });
       timelineTs = m.ts;
     } else {
-      await updateMessage({ channel: root.channel, ts: timelineTs, text: ev.title, blocks: blocksForEvent(ev) });
+      await updateMessage({
+        channel: root.channel,
+        ts: timelineTs,
+        text: ev.title,
+        blocks: blocksForEvent(ev),
+      });
     }
   });
 }

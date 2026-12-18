@@ -1,9 +1,9 @@
 // GET/POST /api/runs/{runId}/intake-package -> return the confirmed package diagnosis + Replicas use.
-import { NextRequest, NextResponse } from "next/server";
-import { dbSelect } from "@/lib/insforge/db";
-import type { IntakePackage } from "@/lib/insforge/types";
+import { NextRequest, NextResponse } from 'next/server';
+import { dbSelect } from '@/lib/insforge/db';
+import type { IntakePackage } from '@/lib/insforge/types';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 
 interface IntakePackageRow {
   id: string;
@@ -17,8 +17,8 @@ interface IntakePackageRow {
 
 async function readPackage(runId: string) {
   const rows = await dbSelect<IntakePackageRow>(
-    "intake_packages",
-    `run_id=eq.${runId}&status=eq.confirmed&order=created_at.desc&limit=1`
+    'intake_packages',
+    `run_id=eq.${runId}&status=eq.confirmed&order=created_at.desc&limit=1`,
   );
   const pkg = rows[0];
   if (!pkg) return null;
@@ -30,14 +30,14 @@ async function readPackage(runId: string) {
     chatHistoryMessageCount: pkg.chat_history?.length ?? 0,
     mediaArtifactCount: pkg.media_artifacts?.length ?? 0,
     debugArtifactCount: pkg.debug_capture_artifacts?.length ?? 0,
-    status: "confirmed",
+    status: 'confirmed',
   };
   return result;
 }
 
 export async function GET(_req: NextRequest, { params }: { params: { runId: string } }) {
   const pkg = await readPackage(params.runId);
-  if (!pkg) return NextResponse.json({ error: "no confirmed package" }, { status: 404 });
+  if (!pkg) return NextResponse.json({ error: 'no confirmed package' }, { status: 404 });
   return NextResponse.json(pkg);
 }
 

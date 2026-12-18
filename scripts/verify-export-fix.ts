@@ -13,9 +13,7 @@ function main(): number {
   const lineCount = csv.split('\n').length;
 
   if (lineCount !== expectedCsvLineCount(rows)) {
-    console.error(
-      `Expected ${expectedCsvLineCount(rows)} CSV lines after the fix, but got ${lineCount}.`
-    );
+    console.error(`Expected ${expectedCsvLineCount(rows)} CSV lines after the fix, but got ${lineCount}.`);
     return 1;
   }
 

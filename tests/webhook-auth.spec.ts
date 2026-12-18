@@ -33,7 +33,10 @@ test('registered webhook URL carries a token the route accepts', () => {
 
 test('webhook auth accepts the header and rejects missing or wrong secrets', () => {
   withSecret('s3cret', () => {
-    const viaHeader = new Request(URL_BASE, { method: 'POST', headers: { 'x-reflex-webhook-secret': 's3cret' } });
+    const viaHeader = new Request(URL_BASE, {
+      method: 'POST',
+      headers: { 'x-reflex-webhook-secret': 's3cret' },
+    });
     assert.equal(isAuthorizedWebhook(viaHeader), true);
     assert.equal(isAuthorizedWebhook(new Request(URL_BASE, { method: 'POST' })), false);
     assert.equal(isAuthorizedWebhook(new Request(`${URL_BASE}?token=wrong`, { method: 'POST' })), false);

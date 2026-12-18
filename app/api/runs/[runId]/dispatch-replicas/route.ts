@@ -9,10 +9,7 @@ import type { DispatchInput } from '../../../../../agent/replicas/types';
  * @returns JSON response with dispatch result.
  * @sideEffects May start live Replicas work or scripted fallback work.
  */
-export async function POST(
-  request: Request,
-  context: { params: { runId: string } }
-): Promise<Response> {
+export async function POST(request: Request, context: { params: { runId: string } }): Promise<Response> {
   try {
     const body = (await request.json()) as DispatchInput & {
       createPr?: boolean;
@@ -21,15 +18,12 @@ export async function POST(
     const input = normalizeDispatchInput(body, context.params.runId);
     const result = await dispatchConfirmedHypothesis(input, {
       createPr: body.createPr === true,
-      preferScriptedFallback: body.provider === 'scripted'
+      preferScriptedFallback: body.provider === 'scripted',
     });
 
     return Response.json(result, { status: 202 });
   } catch (error) {
-    return Response.json(
-      { error: error instanceof Error ? error.message : String(error) },
-      { status: 400 }
-    );
+    return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 400 });
   }
 }
 

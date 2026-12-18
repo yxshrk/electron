@@ -23,7 +23,7 @@ export async function runCli(argv: string[]): Promise<number> {
   if (command === 'dispatch') {
     const result = await dispatchConfirmedHypothesis(input, {
       createPr: flags.includes('--create-pr'),
-      preferScriptedFallback: flags.includes('--scripted')
+      preferScriptedFallback: flags.includes('--scripted'),
     });
     console.log(JSON.stringify(result, null, 2));
     return 0;

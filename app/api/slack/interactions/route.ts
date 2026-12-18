@@ -53,8 +53,18 @@ export async function POST(req: Request): Promise<Response> {
       case 'reflex_add_attachment':
         if (channel) {
           await postMessage({
-            channel, thread_ts: threadTs, text: 'Add an attachment',
-            blocks: [{ type: 'section', text: { type: 'mrkdwn', text: 'Upload a screenshot or recording *in this thread* and I will fold it into the report.' } }],
+            channel,
+            thread_ts: threadTs,
+            text: 'Add an attachment',
+            blocks: [
+              {
+                type: 'section',
+                text: {
+                  type: 'mrkdwn',
+                  text: 'Upload a screenshot or recording *in this thread* and I will fold it into the report.',
+                },
+              },
+            ],
           });
         }
         return new Response('', { status: 200 });
